@@ -8,15 +8,17 @@
 .sl-header {
     display: flex;
     align-items: center;
-    padding: 16px 20px;
+    padding: 12px 16px;
     background: var(--bg-darkest);
     border-bottom: 1px solid #2c3e50;
     flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
 .sl-back-btn {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     border-radius: 8px;
     background: var(--bg-card);
     border: none;
@@ -24,7 +26,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-right: 16px;
+    margin-right: 0;
     flex-shrink: 0;
 }
 
@@ -32,13 +34,17 @@
     display: flex;
     flex-direction: column;
     flex: 1;
+    min-width: 0;
 }
 
 .sl-title {
     font-family: var(--font-family);
     font-weight: 700;
-    font-size: 20px;
     color: #fff;
+    font-size: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .sl-subtitle {
@@ -46,6 +52,9 @@
     font-weight: 400;
     font-size: 13px;
     color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .sl-btn-create-spell {
@@ -337,4 +346,232 @@
     background: rgba(20, 184, 166, 0.1);
     border-color: var(--color-teal);
     color: var(--color-teal-light);
+}
+
+/* =========================================
+   Header Actions & Open5e Import Button
+   ========================================= */
+
+.sl-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.sl-btn-import {
+    padding: 6px 16px;
+    border: 1px solid var(--color-primary);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-primary);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.sl-btn-import:hover:not(:disabled) {
+    background: rgba(52, 211, 153, 0.1); /* Легкий зеленый фон */
+}
+
+.sl-btn-import:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    border-color: var(--border-default);
+    color: var(--text-muted);
+}
+
+/* Open5e Import Modal */
+
+.sl-import-modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 320px;
+    max-width: 100%;
+}
+
+.sl-import-modal-content h3 {
+    margin: 0;
+    color: #fff;
+    font-size: 18px;
+    text-align: center;
+}
+
+.sl-import-search {
+    display: flex;
+    gap: 8px;
+}
+
+.sl-import-search input {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-darkest);
+    color: #fff;
+    font-size: 14px;
+}
+
+.sl-import-search input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+.sl-import-search button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    background: var(--color-primary);
+    color: var(--bg-darkest);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.sl-import-search button:hover:not(:disabled) {
+    background: var(--color-primary-dark);
+}
+
+.sl-import-search button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.sl-import-error {
+    padding: 10px;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid var(--color-danger);
+    border-radius: 6px;
+    color: #fca5a5;
+    font-size: 13px;
+    text-align: center;
+}
+
+.sl-import-results {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 50vh;
+    overflow-y: auto;
+    padding-right: 4px; /* Место под скроллбар */
+}
+
+/* Кастомный скроллбар для списка результатов */
+.sl-import-results::-webkit-scrollbar {
+    width: 4px;
+}
+.sl-import-results::-webkit-scrollbar-track {
+    background: var(--bg-card);
+}
+.sl-import-results::-webkit-scrollbar-thumb {
+    background: var(--border-default);
+    border-radius: 2px;
+}
+
+.sl-import-empty {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-style: italic;
+    padding: 20px 0;
+}
+
+.sl-import-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    transition: border-color 0.2s;
+}
+
+.sl-import-item:hover {
+    border-color: var(--text-hint);
+}
+
+.sl-import-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.sl-import-item-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: #fff;
+}
+
+.sl-import-item-level {
+    font-size: 12px;
+    color: var(--color-primary);
+}
+
+.sl-import-add-btn {
+    padding: 4px 12px;
+    border: none;
+    border-radius: 4px;
+    background: rgba(52, 211, 153, 0.15);
+    color: var(--color-primary);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.sl-import-add-btn:hover {
+    background: rgba(52, 211, 153, 0.3);
+}
+
+/* =========================================
+   Tabs (Mobile Scrollable Chips)
+   ========================================= */
+
+.sl-availability-toggle {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.sl-availability-toggle::-webkit-scrollbar {
+    display: none;
+}
+
+/* Базовый стиль для кнопок-вкладок */
+.sl-avail-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.sl-avail-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Активное состояние вкладки */
+.sl-avail-active {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--bg-darkest);
+    font-weight: 600;
+}
+
+/* Ховер для неактивных */
+.sl-avail-btn:hover:not(:disabled):not(.sl-avail-active) {
+    border-color: var(--text-hint);
+    color: #fff;
 }
