@@ -46,6 +46,7 @@ export interface CharacterContextType {
         updates: Partial<InventoryItem>
     ) => void;
     addSpellToCharacter: (characterId: string, spell: Omit<Spell, 'id'>) => void;
+    addSpellsToCharacter: (characterId: string, spells: Spell[]) => void;
     removeSpellFromCharacter: (characterId: string, spellId: string) => void;
     updateSpell: (characterId: string, spellId: string, updates: Partial<Spell>) => void;
     addQuestToCharacter: (characterId: string, quest: Omit<Quest, 'id'>) => void;

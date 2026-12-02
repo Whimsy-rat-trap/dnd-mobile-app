@@ -107,11 +107,30 @@ export const useCharacterSpells = (
         setConcentrationCheck(null);
     };
 
+    /**
+     * Добавляет несколько заклинаний сразу (используется при импорте из Open5e).
+     * Пропускает заклинания, которые уже есть у персонажа.
+     */
+    const addSpellsToCharacter = (characterId: string, spells: Spell[]) => {
+        const char = getCharacter(characterId);
+        if (!char) return;
+
+        const existingNames = new Set(char.spells.map((s) => s.name.toLowerCase()));
+        const newSpells = spells
+            .filter((s) => !existingNames.has(s.name.toLowerCase()))
+            .map((s) => ({ ...s, id: newId('spell') })); // Генерируем новый ID для персонажа
+
+        if (newSpells.length > 0) {
+            updateCharacter(characterId, { spells: [...char.spells, ...newSpells] });
+        }
+    };
+
     return {
         concentrationCheck,
         addSpellToCharacter,
         removeSpellFromCharacter,
         updateSpell,
+        addSpellsToCharacter,
         spendSpellSlot,
         restoreSpellSlot,
         spendPactSlot,
