@@ -117,6 +117,35 @@ const QuickActions: React.FC<QuickActionsProps> = ({
                             <div className="db-action-subtitle">{questsActive} Active</div>
                         </div>
                     </Link>
+                    <Link
+                        to="/combat"
+                        className="db-action-item"
+                        style={{ textDecoration: 'none' }}
+                    >
+                        <div className="db-action-content">
+                            <div
+                                className="db-action-icon"
+                                style={{
+                                    background: 'linear-gradient(315deg, #ef4444 0%, #b91c1c 100%)',
+                                }}
+                            >
+                                <svg
+                                    width="24"
+                                    height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <path
+                                        d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
+                                        fill="white"
+                                    />
+                                </svg>
+                            </div>
+                            <div className="db-action-title">Combat</div>
+                            <div className="db-action-subtitle">Initiative Tracker</div>
+                        </div>
+                    </Link>
                 </div>
             </div>
         </div>

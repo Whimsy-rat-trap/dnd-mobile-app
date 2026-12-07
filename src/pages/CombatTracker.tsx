@@ -1,0 +1,193 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useCombat } from '../context/CombatContext';
+import { useCharacters } from '../context/CharacterContext';
+import { getModifier } from '../utils/characterUtils';
+import Modal from '../components/Modal';
+import './CombatTracker.css';
+
+const CombatTracker: React.FC = () => {
+    const navigate = useNavigate();
+    const {
+        combatants,
+        isActive,
+        currentTurnIndex,
+        round,
+        startCombat,
+        endCombat,
+        nextTurn,
+        updateCombatantHp,
+        removeCombatant,
+        addCombatant,
+    } = useCombat();
+    const { characters, currentCharacterId, getCharacter } = useCharacters();
+
+    const [showAddModal, setShowAddModal] = useState(false);
+    const [newMonster, setNewMonster] = useState({ name: '', hp: 10, ac: 10, initiative: 10 });
+
+    const character = currentCharacterId ? getCharacter(currentCharacterId) : undefined;
+
+    const handleAddCharacter = () => {
+        if (!character) return;
+        const dexMod = getModifier(character.abilities.dex);
+        const initRoll = Math.floor(Math.random() * 20) + 1;
+        addCombatant({
+            name: character.name,
+            initiative: initRoll + dexMod,
+            hp: character.hp,
+            maxHp: character.maxHp,
+            ac: character.ac || 10,
+            isPlayer: true,
+            characterId: character.id,
+        });
+        setShowAddModal(false);
+    };
+
+    const handleAddMonster = () => {
+        addCombatant({
+            name: newMonster.name || 'Monster',
+            initiative: newMonster.initiative,
+            hp: newMonster.hp,
+            maxHp: newMonster.hp,
+            ac: newMonster.ac,
+            isPlayer: false,
+        });
+        setShowAddModal(false);
+        setNewMonster({ name: '', hp: 10, ac: 10, initiative: 10 });
+    };
+
+    const handleRollAll = () => {
+        const updated = combatants.map((c) => ({
+            ...c,
+            initiative: Math.floor(Math.random() * 20) + 1,
+        }));
+        startCombat(updated);
+    };
+
+    return (
+        <div className="ct-page">
+            <header className="ct-header">
+                <button className="ct-back-btn" onClick={() => navigate('/dashboard')}>
+                    ←
+                </button>
+                <div className="ct-title">Combat Tracker</div>
+                {isActive && <div className="ct-round">Round {round}</div>}
+            </header>
+
+            <div className="ct-content">
+                {!isActive ? (
+                    <div className="ct-setup">
+                        <h3>Setup Combat</h3>
+                        <p>Add combatants to begin.</p>
+                        <button className="ct-add-btn" onClick={() => setShowAddModal(true)}>
+                            + Add Combatant
+                        </button>
+
+                        {combatants.length > 0 && (
+                            <div className="ct-list">
+                                {combatants.map((c) => (
+                                    <div key={c.id} className="ct-item">
+                                        <span>{c.name}</span>
+                                        <span>Init: {c.initiative}</span>
+                                    </div>
+                                ))}
+                                <button
+                                    className="ct-start-btn"
+                                    onClick={() => startCombat(combatants)}
+                                >
+                                    Start Combat
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                ) : (
+                    <div className="ct-active-list">
+                        {combatants.map((c, idx) => (
+                            <div
+                                key={c.id}
+                                className={`ct-item ${idx === currentTurnIndex ? 'ct-active-turn' : ''}`}
+                            >
+                                <div className="ct-item-info">
+                                    <div className="ct-item-name">
+                                        {c.name} {c.isPlayer && '(PC)'}
+                                    </div>
+                                    <div className="ct-item-stats">
+                                        Init: {c.initiative} | AC: {c.ac}
+                                    </div>
+                                </div>
+                                <div className="ct-item-hp">
+                                    <button onClick={() => updateCombatantHp(c.id, -5)}>-5</button>
+                                    <span>
+                                        {c.hp} / {c.maxHp}
+                                    </span>
+                                    <button onClick={() => updateCombatantHp(c.id, 5)}>+5</button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+
+            {isActive && (
+                <div className="ct-footer">
+                    <button className="ct-end-btn" onClick={endCombat}>
+                        End Combat
+                    </button>
+                    <button className="ct-next-btn" onClick={nextTurn}>
+                        Next Turn
+                    </button>
+                </div>
+            )}
+
+            <Modal isOpen={showAddModal} onClose={() => setShowAddModal(false)}>
+                <div className="ct-modal">
+                    <h3>Add Combatant</h3>
+                    {character && (
+                        <button className="ct-modal-btn" onClick={handleAddCharacter}>
+                            Add {character.name} (Roll Init)
+                        </button>
+                    )}
+
+                    <div className="ct-divider">OR Add Monster</div>
+
+                    <input
+                        placeholder="Name"
+                        value={newMonster.name}
+                        onChange={(e) => setNewMonster({ ...newMonster, name: e.target.value })}
+                    />
+                    <div className="ct-row">
+                        <input
+                            type="number"
+                            placeholder="HP"
+                            value={newMonster.hp}
+                            onChange={(e) =>
+                                setNewMonster({ ...newMonster, hp: Number(e.target.value) })
+                            }
+                        />
+                        <input
+                            type="number"
+                            placeholder="AC"
+                            value={newMonster.ac}
+                            onChange={(e) =>
+                                setNewMonster({ ...newMonster, ac: Number(e.target.value) })
+                            }
+                        />
+                        <input
+                            type="number"
+                            placeholder="Init"
+                            value={newMonster.initiative}
+                            onChange={(e) =>
+                                setNewMonster({ ...newMonster, initiative: Number(e.target.value) })
+                            }
+                        />
+                    </div>
+                    <button className="ct-modal-btn apply" onClick={handleAddMonster}>
+                        Add Monster
+                    </button>
+                </div>
+            </Modal>
+        </div>
+    );
+};
+
+export default CombatTracker;
