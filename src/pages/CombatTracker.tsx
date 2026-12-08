@@ -20,7 +20,9 @@ const CombatTracker: React.FC = () => {
         removeCombatant,
         addCombatant,
     } = useCombat();
-    const { characters, currentCharacterId, getCharacter } = useCharacters();
+
+    // Убрали characters, так как используем только currentCharacterId
+    const { currentCharacterId, getCharacter } = useCharacters();
 
     const [showAddModal, setShowAddModal] = useState(false);
     const [newMonster, setNewMonster] = useState({ name: '', hp: 10, ac: 10, initiative: 10 });
@@ -56,14 +58,6 @@ const CombatTracker: React.FC = () => {
         setNewMonster({ name: '', hp: 10, ac: 10, initiative: 10 });
     };
 
-    const handleRollAll = () => {
-        const updated = combatants.map((c) => ({
-            ...c,
-            initiative: Math.floor(Math.random() * 20) + 1,
-        }));
-        startCombat(updated);
-    };
-
     return (
         <div className="ct-page">
             <header className="ct-header">
@@ -88,7 +82,15 @@ const CombatTracker: React.FC = () => {
                                 {combatants.map((c) => (
                                     <div key={c.id} className="ct-item">
                                         <span>{c.name}</span>
-                                        <span>Init: {c.initiative}</span>
+                                        <div className="ct-item-info">
+                                            <span>Init: {c.initiative}</span>
+                                            <button
+                                                className="ct-remove-btn"
+                                                onClick={() => removeCombatant(c.id)}
+                                            >
+                                                ✕
+                                            </button>
+                                        </div>
                                     </div>
                                 ))}
                                 <button
