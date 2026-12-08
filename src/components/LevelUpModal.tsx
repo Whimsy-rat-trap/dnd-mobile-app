@@ -18,6 +18,7 @@ import {
 import { getSpellCandidates } from '../utils/spellLearning';
 import './LevelUpModal.css';
 import { ordinal } from '../utils/format';
+import { DND_CLASSES } from '../constants/classes';
 
 interface Props {
     isOpen: boolean;
@@ -289,6 +290,9 @@ const LevelUpModal: React.FC<Props> = ({ isOpen, onClose, character, onApply }) 
         ? needsSubclassChoice(character, classIndex, newClassLevel)
         : false;
 
+    const [isNewClass, setIsNewClass] = useState(false);
+    const [newClassName, setNewClassName] = useState(DND_CLASSES[0]);
+
     const getsASI = currentClass ? shouldGetASI(currentClass.className, newClassLevel) : false;
 
     const asiAlreadySet = Object.values(asiBonuses).reduce((s, v) => s + (v || 0), 0);
@@ -312,7 +316,7 @@ const LevelUpModal: React.FC<Props> = ({ isOpen, onClose, character, onApply }) 
         [character, classIndex, subclass]
     );
 
-    // --- Spell learning ---
+    // Spell learning
     const spellLearning = preview?.spellLearning || null;
 
     const spellCandidates = useMemo(() => {
@@ -385,10 +389,12 @@ const LevelUpModal: React.FC<Props> = ({ isOpen, onClose, character, onApply }) 
     };
 
     const handleSubmit = () => {
-        if (!canSubmit || !currentClass) return;
+        if (!canSubmit || (!isNewClass && !currentClass)) return;
 
         const payload: LevelUpPayload = {
-            classIndex,
+            classIndex: isNewClass ? -1 : classIndex,
+            isNewClass,
+            newClassName: isNewClass ? newClassName : undefined,
             hp: {
                 method: hpMethod,
                 roll: hpMethod === 'roll' ? (hpRoll ?? undefined) : undefined,
@@ -448,29 +454,51 @@ const LevelUpModal: React.FC<Props> = ({ isOpen, onClose, character, onApply }) 
                 </p>
 
                 {/* Class choice */}
-                {classOptions.length > 1 && (
-                    <div className="lum-section">
-                        <span className="lum-label">Level up which class?</span>
+                <div className="lum-section">
+                    <span className="lum-label">Level up which class?</span>
+                    <select
+                        className="lum-select"
+                        value={isNewClass ? 'new' : classIndex}
+                        onChange={(e) => {
+                            const val = e.target.value;
+                            if (val === 'new') {
+                                setIsNewClass(true);
+                            } else {
+                                setIsNewClass(false);
+                                setClassIndex(Number(val));
+                            }
+                            setSubclass('');
+                            setAsiBonuses({});
+                            setSelectedFeat('');
+                            setSelectedSpells([]);
+                            setSelectedCantrips([]);
+                        }}
+                    >
+                        {classOptions.map((opt) => (
+                            <option key={opt.index} value={opt.index}>
+                                {opt.className} ({opt.currentLevel} → {opt.currentLevel + 1})
+                            </option>
+                        ))}
+                        <option value="new">+ Add New Class (Multiclass)</option>
+                    </select>
+
+                    {isNewClass && (
                         <select
                             className="lum-select"
-                            value={classIndex}
-                            onChange={(e) => {
-                                setClassIndex(Number(e.target.value));
-                                setSubclass('');
-                                setAsiBonuses({});
-                                setSelectedFeat('');
-                                setSelectedSpells([]);
-                                setSelectedCantrips([]);
-                            }}
+                            style={{ marginTop: '8px' }}
+                            value={newClassName}
+                            onChange={(e) => setNewClassName(e.target.value)}
                         >
-                            {classOptions.map((opt) => (
-                                <option key={opt.index} value={opt.index}>
-                                    {opt.className} ({opt.currentLevel} → {opt.currentLevel + 1})
+                            {DND_CLASSES.filter(
+                                (c) => !character.classLevels.some((cl) => cl.className === c)
+                            ).map((c) => (
+                                <option key={c} value={c}>
+                                    {c} (1)
                                 </option>
                             ))}
                         </select>
-                    </div>
-                )}
+                    )}
+                </div>
 
                 {/* Subclass */}
                 {needsSubclass && currentClass && subclassOptions.length > 0 && (
@@ -774,6 +802,26 @@ const LevelUpModal: React.FC<Props> = ({ isOpen, onClose, character, onApply }) 
                         )}
                     </div>
                 )}
+
+                {!spellLearning &&
+                    ['Wizard', 'Cleric', 'Druid', 'Paladin', 'Artificer'].includes(
+                        currentClass?.className || ''
+                    ) && (
+                        <div className="lum-section lum-preview-row">
+                            <span
+                                className="lum-preview-label"
+                                style={{ color: 'var(--color-info)' }}
+                            >
+                                Prepared Caster
+                            </span>
+                            <span
+                                className="lum-preview-value"
+                                style={{ fontSize: '12px', color: 'var(--text-muted)' }}
+                            >
+                                You can prepare your spells from the Spellbook after leveling up.
+                            </span>
+                        </div>
+                    )}
 
                 {/* Preview */}
                 <PreviewBlock

@@ -127,7 +127,8 @@ export function validateLevelUp(
  */
 export function canLevelUpNow(character: Character): boolean {
     if (character.level >= MAX_LEVEL) return false;
-    if (character.levelingMode === 'milestone') return false; // DM решает
+    if (character.levelingMode === 'milestone') return true;
+
     return character.exp >= getXpToNextLevel(character.level);
 }
 
@@ -179,20 +180,17 @@ export interface LevelUpAsiPayload {
 
 export interface LevelUpPayload {
     classIndex: number;
+    isNewClass?: boolean;
+    newClassName?: string;
     hp: LevelUpHpPayload;
     asi?: LevelUpAsiPayload;
     subclass?: string;
-    /** Потреблять XP за этот level up (true для XP-режима). */
     consumeXp?: boolean;
-    // [SPELL LEARNING] — Known caster'ы (Bard, Sorcerer, Warlock, Ranger)
-    /** Имена выученных заклинаний. */
     spellsToLearn?: string[];
-    /** Имена выученных кантрипов. */
     cantripsToLearn?: string[];
 }
 
 // Level Up Preview
-
 function simulateLevelUp(
     character: Character,
     classIndex: number,
