@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useCombat } from '../context/CombatContext';
 import { useCharacters } from '../context/CharacterContext';
 import { getModifier } from '../utils/characterUtils';
+import { fetchOpen5eMonsters } from '../services/open5eMonsters';
+import { Combatant } from '../types/Combat';
 import Modal from '../components/Modal';
 import './CombatTracker.css';
 
@@ -21,11 +23,17 @@ const CombatTracker: React.FC = () => {
         addCombatant,
     } = useCombat();
 
-    // Убрали characters, так как используем только currentCharacterId
     const { currentCharacterId, getCharacter } = useCharacters();
 
     const [showAddModal, setShowAddModal] = useState(false);
     const [newMonster, setNewMonster] = useState({ name: '', hp: 10, ac: 10, initiative: 10 });
+
+    // Open5e states
+    const [showImportModal, setShowImportModal] = useState(false);
+    const [importSearch, setImportSearch] = useState('');
+    const [importResults, setImportResults] = useState<Combatant[]>([]);
+    const [isImportLoading, setIsImportLoading] = useState(false);
+    const [importError, setImportError] = useState<string | null>(null);
 
     const character = currentCharacterId ? getCharacter(currentCharacterId) : undefined;
 
@@ -56,6 +64,33 @@ const CombatTracker: React.FC = () => {
         });
         setShowAddModal(false);
         setNewMonster({ name: '', hp: 10, ac: 10, initiative: 10 });
+    };
+
+    const handleImportSearch = async () => {
+        setIsImportLoading(true);
+        setImportError(null);
+        try {
+            const monsters = await fetchOpen5eMonsters(importSearch);
+            setImportResults(monsters);
+        } catch (err) {
+            setImportError(err instanceof Error ? err.message : 'Failed to fetch monsters');
+        } finally {
+            setIsImportLoading(false);
+        }
+    };
+
+    const handleImportMonster = (monster: Combatant) => {
+        addCombatant({
+            name: monster.name,
+            initiative: monster.initiative,
+            hp: monster.hp,
+            maxHp: monster.maxHp,
+            ac: monster.ac,
+            isPlayer: false,
+        });
+        setShowImportModal(false);
+        setImportResults([]);
+        setImportSearch('');
     };
 
     return (
@@ -141,6 +176,7 @@ const CombatTracker: React.FC = () => {
                 </div>
             )}
 
+            {/* Manual Add Modal */}
             <Modal isOpen={showAddModal} onClose={() => setShowAddModal(false)}>
                 <div className="ct-modal">
                     <h3>Add Combatant</h3>
@@ -186,6 +222,56 @@ const CombatTracker: React.FC = () => {
                     <button className="ct-modal-btn apply" onClick={handleAddMonster}>
                         Add Monster
                     </button>
+
+                    <button
+                        className="ct-modal-btn"
+                        onClick={() => setShowImportModal(true)}
+                        style={{
+                            marginTop: '8px',
+                            background: 'transparent',
+                            border: '1px solid var(--color-primary)',
+                        }}
+                    >
+                        Search Open5e Bestiary
+                    </button>
+                </div>
+            </Modal>
+
+            {/* Open5e Import Modal */}
+            <Modal isOpen={showImportModal} onClose={() => setShowImportModal(false)}>
+                <div className="ct-import-modal">
+                    <h3>Import Monsters from Open5e</h3>
+                    <div className="ct-import-search">
+                        <input
+                            type="text"
+                            placeholder="Search monsters (e.g., goblin)"
+                            value={importSearch}
+                            onChange={(e) => setImportSearch(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handleImportSearch()}
+                        />
+                        <button onClick={handleImportSearch} disabled={isImportLoading}>
+                            {isImportLoading ? '...' : 'Search'}
+                        </button>
+                    </div>
+                    {importError && <div className="ct-import-error">{importError}</div>}
+                    <div className="ct-import-results">
+                        {importResults.map((monster) => (
+                            <div key={monster.id} className="ct-import-item">
+                                <div className="ct-import-item-info">
+                                    <span className="ct-import-item-name">{monster.name}</span>
+                                    <span className="ct-import-item-stats">
+                                        HP: {monster.hp} | AC: {monster.ac}
+                                    </span>
+                                </div>
+                                <button
+                                    className="ct-import-add-btn"
+                                    onClick={() => handleImportMonster(monster)}
+                                >
+                                    Add
+                                </button>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </Modal>
         </div>

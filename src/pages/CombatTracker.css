@@ -312,3 +312,86 @@
     letter-spacing: 1px;
     margin: 4px 0;
 }
+
+/* Import Monsters Modal */
+.ct-import-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 300px;
+}
+
+.ct-import-search {
+    display: flex;
+    gap: 8px;
+}
+
+.ct-import-search input {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-darkest);
+    color: #fff;
+}
+
+.ct-import-search button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    background: var(--color-primary);
+    color: var(--bg-darkest);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ct-import-results {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 40vh;
+    overflow-y: auto;
+}
+
+.ct-import-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-default);
+    border-radius: 6px;
+}
+
+.ct-import-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ct-import-item-name {
+    font-weight: 600;
+    color: #fff;
+}
+
+.ct-import-item-stats {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.ct-import-add-btn {
+    padding: 4px 12px;
+    border: none;
+    border-radius: 4px;
+    background: rgba(52, 211, 153, 0.15);
+    color: var(--color-primary);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.ct-import-error {
+    color: var(--color-danger);
+    font-size: 13px;
+    text-align: center;
+}
