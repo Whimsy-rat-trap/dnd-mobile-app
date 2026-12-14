@@ -125,12 +125,18 @@ export const useCharacterMisc = (
         if (!char) return;
 
         const updates: Partial<Character> = { exhaustionLevel: clamped };
-        if (clamped >= 6 && char.status !== 'dead') {
+
+        if (clamped >= MAX_EXHAUSTION_LEVEL && char.status !== 'dead') {
             updates.status = 'dead';
             updates.hp = 0;
             updates.isStable = false;
-            if (!char.died) updates.died = new Date().toISOString().split('T')[0];
+            updates.deathSuccesses = 0;
+            updates.deathFailures = 0;
+            if (!char.died) {
+                updates.died = new Date().toISOString().split('T')[0];
+            }
         }
+
         updateCharacter(characterId, updates);
     };
 
