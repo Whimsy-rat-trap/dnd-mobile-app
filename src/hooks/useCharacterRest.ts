@@ -12,7 +12,7 @@ export const useCharacterRest = (
 ) => {
     const spendHitDie = (characterId: string, sides: number): HitDieRollResult | null => {
         const char = getCharacter(characterId);
-        if (!char) return null;
+        if (!char || char.status === 'dead') return null;
 
         const result = rollHitDie(char, sides);
         if (!result) return null;
@@ -30,12 +30,15 @@ export const useCharacterRest = (
         const usedMap = char.hitDiceUsed || {};
         const current = usedMap[sides] || 0;
         if (current === 0) return;
-        updateCharacter(characterId, { hitDiceUsed: { ...usedMap, [sides]: current - 1 } });
+        updateCharacter(characterId, {
+            hitDiceUsed: { ...usedMap, [sides]: current - 1 },
+        });
     };
 
     const longRest = (characterId: string) => {
         const char = getCharacter(characterId);
-        if (!char) return;
+        // Dead characters cannot benefit from rests — prevents accidental resurrection.
+        if (!char || char.status === 'dead') return;
 
         const newResourcesUsed: Record<string, number> = { ...(char.classResourcesUsed || {}) };
         for (const def of CLASS_RESOURCES) {
@@ -43,6 +46,10 @@ export const useCharacterRest = (
                 newResourcesUsed[def.id] = 0;
             }
         }
+
+        // Exhaustion is lethal at level 6; do not auto-clear it via rest.
+        const currentExhaustion = char.exhaustionLevel || 0;
+        const newExhaustion = currentExhaustion >= 6 ? 6 : Math.max(0, currentExhaustion - 1);
 
         updateCharacter(characterId, {
             usedSpellSlots: Array(SPELL_SLOT_LEVELS_COUNT).fill(0),
@@ -55,13 +62,14 @@ export const useCharacterRest = (
             isStable: false,
             classResourcesUsed: newResourcesUsed,
             partialRecoveryUsed: [],
-            exhaustionLevel: Math.max(0, (char.exhaustionLevel || 0) - 1),
+            exhaustionLevel: newExhaustion,
         });
     };
 
     const shortRest = (characterId: string) => {
         const char = getCharacter(characterId);
-        if (!char) return;
+        // Dead characters cannot benefit from rests.
+        if (!char || char.status === 'dead') return;
 
         const newResourcesUsed: Record<string, number> = { ...(char.classResourcesUsed || {}) };
         for (const def of CLASS_RESOURCES) {
@@ -79,8 +87,9 @@ export const useCharacterRest = (
                 !(char.classLevels || []).some(
                     (cl) => cl.className === auto.className && cl.subclass === auto.subclass
                 )
-            )
+            ) {
                 continue;
+            }
 
             if (auto.target.type === 'resource') {
                 const amount = getPartialRecoveryBudget(char, auto.target, auto.className);
