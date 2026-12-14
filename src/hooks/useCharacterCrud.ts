@@ -95,6 +95,10 @@ export const useCharacterCrud = () => {
                     updated = recalculateCharacterStats(updated);
                 }
 
+                if (updated.hp > updated.maxHp) {
+                    updated.hp = updated.maxHp;
+                }
+
                 return updated;
             })
         );
