@@ -16,11 +16,18 @@ interface Open5eResponse {
 
 const API_BASE = 'https://api.open5e.com/v2/creatures/';
 
+export const PAGE_SIZE = 20;
+
+export interface MonsterFetchResult {
+    results: Combatant[];
+    count: number;
+}
+
 export const mapOpen5eMonsterToCombatant = (monster: Open5eMonster): Combatant => {
     return {
         id: newId('monster'),
         name: monster.name,
-        initiative: monster.initiative_bonus, // Use as base modifier
+        initiative: monster.initiative_bonus,
         hp: monster.hit_points,
         maxHp: monster.hit_points,
         ac: monster.armor_class,
@@ -28,10 +35,15 @@ export const mapOpen5eMonsterToCombatant = (monster: Open5eMonster): Combatant =
     };
 };
 
-export const fetchOpen5eMonsters = async (search: string): Promise<Combatant[]> => {
+export const fetchOpen5eMonsters = async (
+    search: string,
+    offset = 0,
+    limit = PAGE_SIZE
+): Promise<MonsterFetchResult> => {
     const query = new URLSearchParams();
-    query.append('name__icontains', search);
-    query.append('limit', '20'); // Limit for performance
+    if (search.trim()) query.append('name__icontains', search.trim());
+    query.append('limit', String(limit));
+    query.append('offset', String(offset));
 
     const response = await fetch(`${API_BASE}?${query.toString()}`);
     if (!response.ok) {
@@ -39,5 +51,8 @@ export const fetchOpen5eMonsters = async (search: string): Promise<Combatant[]> 
     }
 
     const data: Open5eResponse = await response.json();
-    return data.results.map(mapOpen5eMonsterToCombatant);
+    return {
+        results: data.results.map(mapOpen5eMonsterToCombatant),
+        count: data.count,
+    };
 };

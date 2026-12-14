@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useCombat } from '../context/CombatContext';
 import { useCharacters } from '../context/CharacterContext';
 import { getModifier } from '../utils/characterUtils';
-import { fetchOpen5eMonsters } from '../services/open5eMonsters';
+import { fetchOpen5eMonsters, PAGE_SIZE } from '../services/open5eMonsters';
 import { Combatant } from '../types/Combat';
 import Modal from '../components/Modal';
 import './CombatTracker.css';
@@ -32,6 +32,7 @@ const CombatTracker: React.FC = () => {
     const [showImportModal, setShowImportModal] = useState(false);
     const [importSearch, setImportSearch] = useState('');
     const [importResults, setImportResults] = useState<Combatant[]>([]);
+    const [importTotal, setImportTotal] = useState(0);
     const [isImportLoading, setIsImportLoading] = useState(false);
     const [importError, setImportError] = useState<string | null>(null);
 
@@ -66,18 +67,23 @@ const CombatTracker: React.FC = () => {
         setNewMonster({ name: '', hp: 10, ac: 10, initiative: 10 });
     };
 
-    const handleImportSearch = async () => {
+    const runImportSearch = async (offset: number, append: boolean) => {
         setIsImportLoading(true);
         setImportError(null);
         try {
-            const monsters = await fetchOpen5eMonsters(importSearch);
-            setImportResults(monsters);
+            const { results, count } = await fetchOpen5eMonsters(importSearch, offset);
+            setImportTotal(count);
+            setImportResults((prev) => (append ? [...prev, ...results] : results));
         } catch (err) {
             setImportError(err instanceof Error ? err.message : 'Failed to fetch monsters');
         } finally {
             setIsImportLoading(false);
         }
     };
+
+    const handleImportSearch = () => runImportSearch(0, false);
+
+    const handleLoadMore = () => runImportSearch(importResults.length, true);
 
     const handleImportMonster = (monster: Combatant) => {
         addCombatant({
@@ -90,8 +96,11 @@ const CombatTracker: React.FC = () => {
         });
         setShowImportModal(false);
         setImportResults([]);
+        setImportTotal(0);
         setImportSearch('');
     };
+
+    const hasMore = importResults.length < importTotal;
 
     return (
         <div className="ct-page">
@@ -232,7 +241,7 @@ const CombatTracker: React.FC = () => {
                             border: '1px solid var(--color-primary)',
                         }}
                     >
-                        Search Open5e Bestiary
+                        🔍 Search Open5e Bestiary
                     </button>
                 </div>
             </Modal>
@@ -254,6 +263,11 @@ const CombatTracker: React.FC = () => {
                         </button>
                     </div>
                     {importError && <div className="ct-import-error">{importError}</div>}
+                    {importResults.length > 0 && (
+                        <div className="ct-import-count">
+                            Showing {importResults.length} of {importTotal}
+                        </div>
+                    )}
                     <div className="ct-import-results">
                         {importResults.map((monster) => (
                             <div key={monster.id} className="ct-import-item">
@@ -272,6 +286,11 @@ const CombatTracker: React.FC = () => {
                             </div>
                         ))}
                     </div>
+                    {hasMore && !isImportLoading && (
+                        <button className="ct-import-more" onClick={handleLoadMore}>
+                            Load {Math.min(PAGE_SIZE, importTotal - importResults.length)} more
+                        </button>
+                    )}
                 </div>
             </Modal>
         </div>
