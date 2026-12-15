@@ -1,6 +1,5 @@
 import { Spell } from '../types/Character';
 
-// Описываем только те поля, которые нам нужны из ответа API
 interface Open5eSpell {
     key: string;
     name: string;
@@ -27,11 +26,15 @@ interface Open5eResponse {
 
 const API_BASE = 'https://api.open5e.com/v2/spells/';
 
-/**
- * Преобразует ответ Open5e API в формат Spell, используемый в приложении.
- */
+/** Page size for paginated results. */
+export const SPELL_PAGE_SIZE = 20;
+
+export interface SpellFetchResult {
+    results: Spell[];
+    count: number;
+}
+
 export const mapOpen5eSpellToSpell = (apiSpell: Open5eSpell): Spell => {
-    // Собираем компоненты (V, S, M)
     const components: string[] = [];
     if (apiSpell.verbal) components.push('V');
     if (apiSpell.somatic) components.push('S');
@@ -47,29 +50,27 @@ export const mapOpen5eSpellToSpell = (apiSpell: Open5eSpell): Spell => {
         components: components.join(', '),
         description: apiSpell.desc,
         prepared: false,
-        isCustom: false, // Это не кастомное, а импортированное
+        isCustom: false,
         requiresConcentration: apiSpell.concentration,
         isRitual: apiSpell.ritual,
         damageRoll: apiSpell.damage_roll || undefined,
         damageType: apiSpell.damage_types?.[0]?.name,
         classes: apiSpell.classes?.map((c) => c.name),
-        element: undefined, // Open5e не всегда даёт "element", но даёт "damage_types"
+        element: undefined,
     };
 };
 
-/**
- * Загружает список заклинаний с Open5e API.
- * @param params Параметры запроса, например { level: 3, search: 'fire' }
- */
-export const fetchOpen5eSpells = async (params: {
-    search?: string;
-    level?: number;
-    school?: string;
-}): Promise<Spell[]> => {
+export const fetchOpen5eSpells = async (
+    params: { search?: string; level?: number; school?: string },
+    offset = 0,
+    limit = SPELL_PAGE_SIZE
+): Promise<SpellFetchResult> => {
     const query = new URLSearchParams();
     if (params.search) query.append('name__icontains', params.search);
     if (params.level !== undefined) query.append('level', String(params.level));
     if (params.school) query.append('school__key', params.school.toLowerCase());
+    query.append('limit', String(limit));
+    query.append('offset', String(offset));
 
     const response = await fetch(`${API_BASE}?${query.toString()}`);
     if (!response.ok) {
@@ -77,5 +78,8 @@ export const fetchOpen5eSpells = async (params: {
     }
 
     const data: Open5eResponse = await response.json();
-    return data.results.map(mapOpen5eSpellToSpell);
+    return {
+        results: data.results.map(mapOpen5eSpellToSpell),
+        count: data.count,
+    };
 };
