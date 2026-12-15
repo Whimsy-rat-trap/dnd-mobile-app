@@ -115,10 +115,21 @@ export const useCharacterSpells = (
         const char = getCharacter(characterId);
         if (!char) return;
 
-        const existingNames = new Set(char.spells.map((s) => s.name.toLowerCase()));
+        // Normalize: trim + lowercase so "Fireball", "fireball", " Fireball " are treated as one.
+        const normalize = (name: string) => name.trim().toLowerCase();
+
+        const existingNames = new Set(char.spells.map((s) => normalize(s.name)));
+        const seenInBatch = new Set<string>();
+
         const newSpells = spells
-            .filter((s) => !existingNames.has(s.name.toLowerCase()))
-            .map((s) => ({ ...s, id: newId('spell') })); // Генерируем новый ID для персонажа
+            .filter((s) => {
+                const key = normalize(s.name);
+                if (existingNames.has(key)) return false;
+                if (seenInBatch.has(key)) return false;
+                seenInBatch.add(key);
+                return true;
+            })
+            .map((s) => ({ ...s, id: newId('spell') }));
 
         if (newSpells.length > 0) {
             updateCharacter(characterId, { spells: [...char.spells, ...newSpells] });
