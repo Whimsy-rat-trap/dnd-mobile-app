@@ -74,9 +74,21 @@ export const CombatProvider: React.FC<{ children: ReactNode }> = ({ children }) 
 
     const updateCombatantHp = (id: string, delta: number) => {
         setCombatants((prev) =>
-            prev.map((c) =>
-                c.id === id ? { ...c, hp: Math.max(0, Math.min(c.maxHp, c.hp + delta)) } : c
-            )
+            prev.map((c) => {
+                if (c.id !== id) return c;
+
+                if (delta < 0) {
+                    const damage = -delta;
+                    const tempHp = c.tempHp ?? 0;
+                    const absorbed = Math.min(tempHp, damage);
+                    const newTemp = tempHp - absorbed;
+                    const remaining = damage - absorbed;
+                    const newHp = Math.max(0, c.hp - remaining);
+                    return { ...c, hp: newHp, tempHp: newTemp };
+                }
+
+                return { ...c, hp: Math.min(c.maxHp, c.hp + delta) };
+            })
         );
     };
 

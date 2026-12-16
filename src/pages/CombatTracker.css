@@ -395,3 +395,9 @@
     font-size: 13px;
     text-align: center;
 }
+
+.ct-temp-hp {
+    color: var(--color-info, #60a5fa);
+    font-weight: 700;
+    margin-left: 2px;
+}

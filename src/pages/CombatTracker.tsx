@@ -47,6 +47,7 @@ const CombatTracker: React.FC = () => {
             initiative: initRoll + dexMod,
             hp: character.hp,
             maxHp: character.maxHp,
+            tempHp: character.tempHp || 0,
             ac: character.ac || 10,
             isPlayer: true,
             characterId: character.id,
@@ -82,7 +83,6 @@ const CombatTracker: React.FC = () => {
     };
 
     const handleImportSearch = () => runImportSearch(0, false);
-
     const handleLoadMore = () => runImportSearch(importResults.length, true);
 
     const handleImportMonster = (monster: Combatant) => {
@@ -127,7 +127,13 @@ const CombatTracker: React.FC = () => {
                                     <div key={c.id} className="ct-item">
                                         <span>{c.name}</span>
                                         <div className="ct-item-info">
-                                            <span>Init: {c.initiative}</span>
+                                            <span>
+                                                Init: {c.initiative} · HP: {c.hp}
+                                                {(c.tempHp ?? 0) > 0 && (
+                                                    <span className="ct-temp-hp"> +{c.tempHp}</span>
+                                                )}
+                                                /{c.maxHp}
+                                            </span>
                                             <button
                                                 className="ct-remove-btn"
                                                 onClick={() => removeCombatant(c.id)}
@@ -164,7 +170,12 @@ const CombatTracker: React.FC = () => {
                                 <div className="ct-item-hp">
                                     <button onClick={() => updateCombatantHp(c.id, -5)}>-5</button>
                                     <span>
-                                        {c.hp} / {c.maxHp}
+                                        {c.hp}
+                                        {(c.tempHp ?? 0) > 0 && (
+                                            <span className="ct-temp-hp"> +{c.tempHp}</span>
+                                        )}
+                                        {' / '}
+                                        {c.maxHp}
                                     </span>
                                     <button onClick={() => updateCombatantHp(c.id, 5)}>+5</button>
                                 </div>
