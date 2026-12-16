@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Character } from '../types/Character';
+import { Character, Quest } from '../types/Character';
 import { migrate } from '../context/migrations';
 import { newId } from '../utils/id';
 import { DEFAULT_SKILLS } from '../constants/skills';
@@ -202,6 +202,16 @@ export const useCharacterCrud = () => {
         return true;
     };
 
+    const restoreQuest = (characterId: string, quest: Quest) => {
+        setCharacters((prev) =>
+            prev.map((char) => {
+                if (char.id !== characterId) return char;
+                if (char.quests.some((q) => q.id === quest.id)) return char;
+                return { ...char, quests: [...char.quests, quest] };
+            })
+        );
+    };
+
     return {
         characters,
         currentCharacterId,
@@ -212,5 +222,6 @@ export const useCharacterCrud = () => {
         updateCharacter,
         addCharacter,
         deleteCharacter,
+        restoreQuest,
     };
 };

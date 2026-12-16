@@ -17,6 +17,7 @@ import { SpellProvider } from './context/SpellContext';
 import { ItemProvider } from './context/ItemContext';
 import { CombatProvider } from './context/CombatContext';
 import CombatTracker from './pages/CombatTracker';
+import { ToastProvider } from './context/ToastContext';
 
 const App: React.FC = () => {
     return (
@@ -26,40 +27,42 @@ const App: React.FC = () => {
                     <SpellProvider>
                         <ItemProvider>
                             <BrowserRouter>
-                                <div className="app-container">
-                                    <div className="page-content">
-                                        <Routes>
-                                            <Route path="/" element={<Login />} />
-                                            <Route path="/dashboard" element={<Dashboard />} />
-                                            <Route
-                                                path="/characters/new"
-                                                element={<CreateCharacter />}
-                                            />
-                                            <Route
-                                                path="/characters/:id"
-                                                element={<CharacterContainer />}
-                                            />
-                                            <Route
-                                                path="/spellbook"
-                                                element={<SpellbookContainer />}
-                                            />
-                                            <Route
-                                                path="/campaigns"
-                                                element={<CampaignContainer />}
-                                            />
-                                            <Route
-                                                path="/campaign/:id"
-                                                element={<CampaignContainer />}
-                                            />
-                                            <Route path="/hub" element={<Hub />} />
-                                            <Route path="/quests" element={<Quest />} />
-                                            <Route path="/inventory" element={<Inventory />} />
-                                            <Route path="/items" element={<ItemsLibrary />} />
-                                            <Route path="/spells" element={<SpellsLibrary />} />
-                                            <Route path="/combat" element={<CombatTracker />} />
-                                        </Routes>
+                                <ToastProvider>
+                                    <div className="app-container">
+                                        <div className="page-content">
+                                            <Routes>
+                                                <Route path="/" element={<Login />} />
+                                                <Route path="/dashboard" element={<Dashboard />} />
+                                                <Route
+                                                    path="/characters/new"
+                                                    element={<CreateCharacter />}
+                                                />
+                                                <Route
+                                                    path="/characters/:id"
+                                                    element={<CharacterContainer />}
+                                                />
+                                                <Route
+                                                    path="/spellbook"
+                                                    element={<SpellbookContainer />}
+                                                />
+                                                <Route
+                                                    path="/campaigns"
+                                                    element={<CampaignContainer />}
+                                                />
+                                                <Route
+                                                    path="/campaign/:id"
+                                                    element={<CampaignContainer />}
+                                                />
+                                                <Route path="/hub" element={<Hub />} />
+                                                <Route path="/quests" element={<Quest />} />
+                                                <Route path="/inventory" element={<Inventory />} />
+                                                <Route path="/items" element={<ItemsLibrary />} />
+                                                <Route path="/spells" element={<SpellsLibrary />} />
+                                                <Route path="/combat" element={<CombatTracker />} />
+                                            </Routes>
+                                        </div>
                                     </div>
-                                </div>
+                                </ToastProvider>
                             </BrowserRouter>
                         </ItemProvider>
                     </SpellProvider>

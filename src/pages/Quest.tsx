@@ -7,6 +7,7 @@ import SearchBar from '../components/SearchBar';
 import FilterModal, { FilterField } from '../components/FilterModal';
 import { ALL_ITEMS } from '../constants/items';
 import { formatCurrency, resolveItemCurrency } from '../utils/currencyUtils';
+import { useToast } from '../context/ToastContext';
 import './Quest.css';
 
 type StatusFilter = 'all' | 'active' | 'completed' | 'failed';
@@ -20,9 +21,11 @@ const Quest: React.FC = () => {
         addQuestToCharacter,
         removeQuestFromCharacter,
         updateQuest,
+        restoreQuest,
         addCurrency,
         addItemToInventory,
     } = useCharacters();
+    const toast = useToast();
     const { customItems } = useItems();
     const character = currentCharacterId ? getCharacter(currentCharacterId) : undefined;
 
@@ -100,12 +103,12 @@ const Quest: React.FC = () => {
 
     const handleSaveQuest = () => {
         if (!questName.trim()) {
-            alert('Please enter a quest name.');
+            toast.error('Please enter a quest name.');
             return;
         }
 
         if (rewardType === 'item' && !rewardItemId) {
-            alert('Please select an item reward.');
+            toast.error('Please select an item reward.');
             return;
         }
         if (
@@ -114,7 +117,7 @@ const Quest: React.FC = () => {
             rewardCurrency.sp === 0 &&
             rewardCurrency.cp === 0
         ) {
-            alert('Please enter a currency reward amount.');
+            toast.error('Please enter a currency reward amount.');
             return;
         }
 
@@ -126,18 +129,16 @@ const Quest: React.FC = () => {
             rewardVisibleToPlayers: rewardVisible,
         };
 
-        if (rewardType === 'text') {
-            questData.rewardText = rewardText.trim() || undefined;
-        } else if (rewardType === 'item') {
-            questData.rewardItemId = rewardItemId;
-        } else if (rewardType === 'currency') {
-            questData.rewardCurrency = { ...rewardCurrency };
-        }
+        if (rewardType === 'text') questData.rewardText = rewardText.trim() || undefined;
+        else if (rewardType === 'item') questData.rewardItemId = rewardItemId;
+        else if (rewardType === 'currency') questData.rewardCurrency = { ...rewardCurrency };
 
         if (editingQuestId) {
             updateQuest(character.id, editingQuestId, questData);
+            toast.success('Quest updated.');
         } else {
             addQuestToCharacter(character.id, questData);
+            toast.success('Quest added.');
         }
 
         resetForm();
@@ -156,7 +157,7 @@ const Quest: React.FC = () => {
             if (!reward.gp && !reward.sp && !reward.cp) return;
 
             addCurrency(character.id, reward);
-            alert(`Reward collected: ${formatCurrency(reward)}`);
+            toast.success(`Reward collected: ${formatCurrency(reward)}`);
             return;
         }
 
@@ -164,11 +165,10 @@ const Quest: React.FC = () => {
             const item = allItems.find((i) => i.id === quest.rewardItemId);
             if (!item) return;
 
-            // Если предмет — деньги, обрабатываем отдельно, чтобы показать корректный alert
             const money = resolveItemCurrency(item);
             if (money) {
                 addCurrency(character.id, money);
-                alert(`Reward collected: ${formatCurrency(money)}`);
+                toast.success(`Reward collected: ${formatCurrency(money)}`);
                 return;
             }
 
@@ -190,7 +190,7 @@ const Quest: React.FC = () => {
                 stealthDisadvantage: item.stealthDisadvantage,
                 currency: item.currency,
             });
-            alert(`Item "${item.name}" added to inventory.`);
+            toast.success(`Item "${item.name}" added to inventory.`);
         }
     };
 
@@ -210,9 +210,13 @@ const Quest: React.FC = () => {
     };
 
     const handleDelete = (questId: string, questName: string) => {
-        if (window.confirm(`Delete quest "${questName}"?`)) {
-            removeQuestFromCharacter(character.id, questId);
-        }
+        const quest = character.quests.find((q) => q.id === questId);
+        if (!quest) return;
+
+        removeQuestFromCharacter(character.id, questId);
+        toast.undo(`Quest "${questName}" deleted.`, () => {
+            restoreQuest(character.id, quest);
+        });
     };
 
     const handleSelectItem = (itemId: string) => {

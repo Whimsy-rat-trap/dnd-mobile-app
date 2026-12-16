@@ -52,6 +52,7 @@ export interface CharacterContextType {
     addQuestToCharacter: (characterId: string, quest: Omit<Quest, 'id'>) => void;
     removeQuestFromCharacter: (characterId: string, questId: string) => void;
     updateQuest: (characterId: string, questId: string, updates: Partial<Quest>) => void;
+    restoreQuest: (characterId: string, quest: Quest) => void;
     addCampaignToCharacter: (characterId: string, campaign: Omit<Campaign, 'id'>) => void;
     removeCampaignFromCharacter: (characterId: string, campaignId: string) => void;
     updateCampaign: (characterId: string, campaignId: string, updates: Partial<Campaign>) => void;
