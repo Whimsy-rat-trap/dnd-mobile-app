@@ -342,151 +342,164 @@ const ItemsLibrary: React.FC = () => {
             )}
 
             <Modal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)}>
-                <h3>Create Custom Item</h3>
-                <div className="il-create-form">
-                    <div className="il-form-group">
-                        <label>Item Name *</label>
-                        <input
-                            type="text"
-                            value={newItem.name}
-                            onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
-                            placeholder="Enter item name"
-                        />
-                    </div>
-                    <div className="il-form-group">
-                        <label>Type</label>
-                        <select
-                            value={newItem.type}
-                            onChange={(e) =>
-                                setNewItem({ ...newItem, type: e.target.value as any })
-                            }
-                        >
-                            {ITEM_TYPES.map((t) => (
-                                <option key={t} value={t}>
-                                    {t.charAt(0).toUpperCase() + t.slice(1)}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="il-form-group">
-                        <label>Rarity</label>
-                        <select
-                            value={newItem.rarity}
-                            onChange={(e) =>
-                                setNewItem({ ...newItem, rarity: e.target.value as any })
-                            }
-                        >
-                            {RARITIES.map((r) => (
-                                <option key={r} value={r}>
-                                    {r.charAt(0).toUpperCase() + r.slice(1)}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="il-form-group">
-                        <label>Attunement</label>
-                        <select
-                            value={newItem.attunement ? 'true' : 'false'}
-                            onChange={(e) =>
-                                setNewItem({ ...newItem, attunement: e.target.value === 'true' })
-                            }
-                        >
-                            <option value="false">No Attunement</option>
-                            <option value="true">Requires Attunement</option>
-                        </select>
-                    </div>
-
-                    {/* Поля для урона */}
-                    <div className="il-form-row">
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        handleCreateItem();
+                    }}
+                >
+                    <h3>Create Custom Item</h3>
+                    <div className="il-create-form">
                         <div className="il-form-group">
-                            <label>Damage Dice</label>
+                            <label>Item Name *</label>
                             <input
                                 type="text"
-                                value={newItem.damageDice || ''}
-                                onChange={(e) =>
-                                    setNewItem({ ...newItem, damageDice: e.target.value })
-                                }
-                                placeholder="e.g., 2d6"
+                                value={newItem.name}
+                                onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
+                                placeholder="Enter item name"
                             />
                         </div>
                         <div className="il-form-group">
-                            <label>Damage Type</label>
+                            <label>Type</label>
                             <select
-                                value={newItem.damageType || ''}
+                                value={newItem.type}
                                 onChange={(e) =>
-                                    setNewItem({ ...newItem, damageType: e.target.value })
+                                    setNewItem({ ...newItem, type: e.target.value as any })
                                 }
                             >
-                                <option value="">None</option>
-                                {DAMAGE_TYPES.map((dt) => (
-                                    <option key={dt} value={dt}>
-                                        {dt.charAt(0).toUpperCase() + dt.slice(1)}
+                                {ITEM_TYPES.map((t) => (
+                                    <option key={t} value={t}>
+                                        {t.charAt(0).toUpperCase() + t.slice(1)}
                                     </option>
                                 ))}
                             </select>
                         </div>
-                    </div>
-
-                    {/* Поле для исцеления */}
-                    <div className="il-form-group">
-                        <label>Healing Dice</label>
-                        <input
-                            type="text"
-                            value={newItem.healingDice || ''}
-                            onChange={(e) =>
-                                setNewItem({ ...newItem, healingDice: e.target.value })
-                            }
-                            placeholder="e.g., 2d4+2"
-                        />
-                    </div>
-
-                    {/* Поля для зарядов */}
-                    <div className="il-form-row">
                         <div className="il-form-group">
-                            <label>Uses (current)</label>
-                            <input
-                                type="number"
-                                min="0"
-                                value={newItem.uses?.current ?? 0}
+                            <label>Rarity</label>
+                            <select
+                                value={newItem.rarity}
                                 onChange={(e) =>
-                                    handleUsesChange('current', Number(e.target.value))
+                                    setNewItem({ ...newItem, rarity: e.target.value as any })
                                 }
-                            />
+                            >
+                                {RARITIES.map((r) => (
+                                    <option key={r} value={r}>
+                                        {r.charAt(0).toUpperCase() + r.slice(1)}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
                         <div className="il-form-group">
-                            <label>Uses (max)</label>
+                            <label>Attunement</label>
+                            <select
+                                value={newItem.attunement ? 'true' : 'false'}
+                                onChange={(e) =>
+                                    setNewItem({
+                                        ...newItem,
+                                        attunement: e.target.value === 'true',
+                                    })
+                                }
+                            >
+                                <option value="false">No Attunement</option>
+                                <option value="true">Requires Attunement</option>
+                            </select>
+                        </div>
+
+                        {/* Поля для урона */}
+                        <div className="il-form-row">
+                            <div className="il-form-group">
+                                <label>Damage Dice</label>
+                                <input
+                                    type="text"
+                                    value={newItem.damageDice || ''}
+                                    onChange={(e) =>
+                                        setNewItem({ ...newItem, damageDice: e.target.value })
+                                    }
+                                    placeholder="e.g., 2d6"
+                                />
+                            </div>
+                            <div className="il-form-group">
+                                <label>Damage Type</label>
+                                <select
+                                    value={newItem.damageType || ''}
+                                    onChange={(e) =>
+                                        setNewItem({ ...newItem, damageType: e.target.value })
+                                    }
+                                >
+                                    <option value="">None</option>
+                                    {DAMAGE_TYPES.map((dt) => (
+                                        <option key={dt} value={dt}>
+                                            {dt.charAt(0).toUpperCase() + dt.slice(1)}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+
+                        {/* Поле для исцеления */}
+                        <div className="il-form-group">
+                            <label>Healing Dice</label>
                             <input
-                                type="number"
-                                min="0"
-                                value={newItem.uses?.max ?? 0}
-                                onChange={(e) => handleUsesChange('max', Number(e.target.value))}
+                                type="text"
+                                value={newItem.healingDice || ''}
+                                onChange={(e) =>
+                                    setNewItem({ ...newItem, healingDice: e.target.value })
+                                }
+                                placeholder="e.g., 2d4+2"
+                            />
+                        </div>
+
+                        {/* Поля для зарядов */}
+                        <div className="il-form-row">
+                            <div className="il-form-group">
+                                <label>Uses (current)</label>
+                                <input
+                                    type="number"
+                                    min="0"
+                                    value={newItem.uses?.current ?? 0}
+                                    onChange={(e) =>
+                                        handleUsesChange('current', Number(e.target.value))
+                                    }
+                                />
+                            </div>
+                            <div className="il-form-group">
+                                <label>Uses (max)</label>
+                                <input
+                                    type="number"
+                                    min="0"
+                                    value={newItem.uses?.max ?? 0}
+                                    onChange={(e) =>
+                                        handleUsesChange('max', Number(e.target.value))
+                                    }
+                                />
+                            </div>
+                        </div>
+
+                        <div className="il-form-group">
+                            <label>Description</label>
+                            <textarea
+                                value={newItem.description}
+                                onChange={(e) =>
+                                    setNewItem({ ...newItem, description: e.target.value })
+                                }
+                                placeholder="Enter item description"
+                                rows={3}
                             />
                         </div>
                     </div>
-
-                    <div className="il-form-group">
-                        <label>Description</label>
-                        <textarea
-                            value={newItem.description}
-                            onChange={(e) =>
-                                setNewItem({ ...newItem, description: e.target.value })
-                            }
-                            placeholder="Enter item description"
-                            rows={3}
-                        />
+                    <div className="il-modal-actions">
+                        <button
+                            type="button"
+                            className="il-modal-btn il-cancel"
+                            onClick={() => setShowCreateModal(false)}
+                        >
+                            Cancel
+                        </button>
+                        <button type="submit" className="il-modal-btn il-apply">
+                            Create
+                        </button>
                     </div>
-                </div>
-                <div className="il-modal-actions">
-                    <button
-                        className="il-modal-btn il-cancel"
-                        onClick={() => setShowCreateModal(false)}
-                    >
-                        Cancel
-                    </button>
-                    <button className="il-modal-btn il-apply" onClick={handleCreateItem}>
-                        Create
-                    </button>
-                </div>
+                </form>
             </Modal>
         </div>
     );

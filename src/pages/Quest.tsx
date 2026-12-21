@@ -425,183 +425,190 @@ const Quest: React.FC = () => {
                     setShowAddModal(false);
                 }}
             >
-                <h3>{editingQuestId ? 'Edit Quest' : 'Add New Quest'}</h3>
-                <div className="quest-add-form">
-                    <div className="quest-form-group">
-                        <label>Quest Name *</label>
-                        <input
-                            type="text"
-                            value={questName}
-                            onChange={(e) => setQuestName(e.target.value)}
-                            placeholder="e.g., Defeat the Dragon"
-                        />
-                    </div>
-                    <div className="quest-form-group">
-                        <label>Description</label>
-                        <textarea
-                            value={questDescription}
-                            onChange={(e) => setQuestDescription(e.target.value)}
-                            placeholder="Describe the quest..."
-                            rows={3}
-                        />
-                    </div>
-                    <div className="quest-form-group">
-                        <label>Status</label>
-                        <select
-                            value={questStatus}
-                            onChange={(e) => setQuestStatus(e.target.value as any)}
-                        >
-                            <option value="active">Active</option>
-                            <option value="completed">Completed</option>
-                            <option value="failed">Failed</option>
-                        </select>
-                    </div>
-
-                    <div className="quest-form-group quest-reward-type-group">
-                        <label>Reward Type</label>
-                        <div className="quest-reward-type-options">
-                            <label className="quest-reward-option">
-                                <input
-                                    type="radio"
-                                    value="text"
-                                    checked={rewardType === 'text'}
-                                    onChange={() => setRewardType('text')}
-                                />
-                                Text
-                            </label>
-                            <label className="quest-reward-option">
-                                <input
-                                    type="radio"
-                                    value="item"
-                                    checked={rewardType === 'item'}
-                                    onChange={() => setRewardType('item')}
-                                />
-                                Item
-                            </label>
-                            <label className="quest-reward-option">
-                                <input
-                                    type="radio"
-                                    value="currency"
-                                    checked={rewardType === 'currency'}
-                                    onChange={() => setRewardType('currency')}
-                                />
-                                Currency
-                            </label>
-                        </div>
-                    </div>
-
-                    {rewardType === 'text' && (
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        handleSaveQuest();
+                    }}
+                >
+                    <h3>{editingQuestId ? 'Edit Quest' : 'Add New Quest'}</h3>
+                    <div className="quest-add-form">
                         <div className="quest-form-group">
-                            <label>Reward Description</label>
+                            <label>Quest Name *</label>
                             <input
                                 type="text"
-                                value={rewardText}
-                                onChange={(e) => setRewardText(e.target.value)}
-                                placeholder="e.g., A magical sword, information, etc."
+                                value={questName}
+                                onChange={(e) => setQuestName(e.target.value)}
+                                placeholder="e.g., Defeat the Dragon"
                             />
                         </div>
-                    )}
-
-                    {rewardType === 'item' && (
                         <div className="quest-form-group">
-                            <label>Select Item</label>
-                            <div className="quest-item-selector">
+                            <label>Description</label>
+                            <textarea
+                                value={questDescription}
+                                onChange={(e) => setQuestDescription(e.target.value)}
+                                placeholder="Describe the quest..."
+                                rows={3}
+                            />
+                        </div>
+                        <div className="quest-form-group">
+                            <label>Status</label>
+                            <select
+                                value={questStatus}
+                                onChange={(e) => setQuestStatus(e.target.value as any)}
+                            >
+                                <option value="active">Active</option>
+                                <option value="completed">Completed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                        </div>
+
+                        <div className="quest-form-group quest-reward-type-group">
+                            <label>Reward Type</label>
+                            <div className="quest-reward-type-options">
+                                <label className="quest-reward-option">
+                                    <input
+                                        type="radio"
+                                        value="text"
+                                        checked={rewardType === 'text'}
+                                        onChange={() => setRewardType('text')}
+                                    />
+                                    Text
+                                </label>
+                                <label className="quest-reward-option">
+                                    <input
+                                        type="radio"
+                                        value="item"
+                                        checked={rewardType === 'item'}
+                                        onChange={() => setRewardType('item')}
+                                    />
+                                    Item
+                                </label>
+                                <label className="quest-reward-option">
+                                    <input
+                                        type="radio"
+                                        value="currency"
+                                        checked={rewardType === 'currency'}
+                                        onChange={() => setRewardType('currency')}
+                                    />
+                                    Currency
+                                </label>
+                            </div>
+                        </div>
+
+                        {rewardType === 'text' && (
+                            <div className="quest-form-group">
+                                <label>Reward Description</label>
                                 <input
                                     type="text"
-                                    value={rewardItemId ? getItemName(rewardItemId) : ''}
-                                    placeholder="Click to select item"
-                                    readOnly
-                                    onClick={() => setShowItemSelector(true)}
+                                    value={rewardText}
+                                    onChange={(e) => setRewardText(e.target.value)}
+                                    placeholder="e.g., A magical sword, information, etc."
                                 />
-                                <button
-                                    type="button"
-                                    className="quest-select-item-btn"
-                                    onClick={() => setShowItemSelector(true)}
-                                >
-                                    Browse
-                                </button>
                             </div>
-                        </div>
-                    )}
+                        )}
 
-                    {rewardType === 'currency' && (
-                        <div className="quest-form-group quest-currency-group">
-                            <label>Currency Reward</label>
-                            <div className="quest-currency-inputs">
-                                <div className="quest-currency-input">
-                                    <label>GP</label>
+                        {rewardType === 'item' && (
+                            <div className="quest-form-group">
+                                <label>Select Item</label>
+                                <div className="quest-item-selector">
                                     <input
-                                        type="number"
-                                        min="0"
-                                        value={rewardCurrency.gp}
-                                        onChange={(e) =>
-                                            setRewardCurrency((prev) => ({
-                                                ...prev,
-                                                gp: Math.max(0, Number(e.target.value)),
-                                            }))
-                                        }
+                                        type="text"
+                                        value={rewardItemId ? getItemName(rewardItemId) : ''}
+                                        placeholder="Click to select item"
+                                        readOnly
+                                        onClick={() => setShowItemSelector(true)}
                                     />
-                                </div>
-                                <div className="quest-currency-input">
-                                    <label>SP</label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        value={rewardCurrency.sp}
-                                        onChange={(e) =>
-                                            setRewardCurrency((prev) => ({
-                                                ...prev,
-                                                sp: Math.max(0, Number(e.target.value)),
-                                            }))
-                                        }
-                                    />
-                                </div>
-                                <div className="quest-currency-input">
-                                    <label>CP</label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        value={rewardCurrency.cp}
-                                        onChange={(e) =>
-                                            setRewardCurrency((prev) => ({
-                                                ...prev,
-                                                cp: Math.max(0, Number(e.target.value)),
-                                            }))
-                                        }
-                                    />
+                                    <button
+                                        type="button"
+                                        className="quest-select-item-btn"
+                                        onClick={() => setShowItemSelector(true)}
+                                    >
+                                        Browse
+                                    </button>
                                 </div>
                             </div>
-                        </div>
-                    )}
+                        )}
 
-                    <div className="quest-form-group">
-                        <label className="quest-checkbox-label">
-                            <input
-                                type="checkbox"
-                                checked={rewardVisible}
-                                onChange={(e) => setRewardVisible(e.target.checked)}
-                            />
-                            Visible to players
-                        </label>
-                        <span className="quest-hint">
-                            If unchecked, reward will be marked as "DM only"
-                        </span>
+                        {rewardType === 'currency' && (
+                            <div className="quest-form-group quest-currency-group">
+                                <label>Currency Reward</label>
+                                <div className="quest-currency-inputs">
+                                    <div className="quest-currency-input">
+                                        <label>GP</label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            value={rewardCurrency.gp}
+                                            onChange={(e) =>
+                                                setRewardCurrency((prev) => ({
+                                                    ...prev,
+                                                    gp: Math.max(0, Number(e.target.value)),
+                                                }))
+                                            }
+                                        />
+                                    </div>
+                                    <div className="quest-currency-input">
+                                        <label>SP</label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            value={rewardCurrency.sp}
+                                            onChange={(e) =>
+                                                setRewardCurrency((prev) => ({
+                                                    ...prev,
+                                                    sp: Math.max(0, Number(e.target.value)),
+                                                }))
+                                            }
+                                        />
+                                    </div>
+                                    <div className="quest-currency-input">
+                                        <label>CP</label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            value={rewardCurrency.cp}
+                                            onChange={(e) =>
+                                                setRewardCurrency((prev) => ({
+                                                    ...prev,
+                                                    cp: Math.max(0, Number(e.target.value)),
+                                                }))
+                                            }
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="quest-form-group">
+                            <label className="quest-checkbox-label">
+                                <input
+                                    type="checkbox"
+                                    checked={rewardVisible}
+                                    onChange={(e) => setRewardVisible(e.target.checked)}
+                                />
+                                Visible to players
+                            </label>
+                            <span className="quest-hint">
+                                If unchecked, reward will be marked as "DM only"
+                            </span>
+                        </div>
                     </div>
-                </div>
-                <div className="quest-modal-actions">
-                    <button
-                        className="quest-modal-btn cancel"
-                        onClick={() => {
-                            resetForm();
-                            setShowAddModal(false);
-                        }}
-                    >
-                        Cancel
-                    </button>
-                    <button className="quest-modal-btn apply" onClick={handleSaveQuest}>
-                        {editingQuestId ? 'Update' : 'Add'}
-                    </button>
-                </div>
+                    <div className="quest-modal-actions">
+                        <button
+                            className="quest-modal-btn cancel"
+                            onClick={() => {
+                                resetForm();
+                                setShowAddModal(false);
+                            }}
+                        >
+                            Cancel
+                        </button>
+                        <button type="submit" className="quest-modal-btn apply">
+                            {editingQuestId ? 'Update' : 'Add'}
+                        </button>
+                    </div>
+                </form>
             </Modal>
 
             <Modal isOpen={showItemSelector} onClose={() => setShowItemSelector(false)}>

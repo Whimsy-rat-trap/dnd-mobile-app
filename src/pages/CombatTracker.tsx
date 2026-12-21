@@ -201,49 +201,58 @@ const CombatTracker: React.FC = () => {
                 <div className="ct-modal">
                     <h3>Add Combatant</h3>
                     {character && (
-                        <button className="ct-modal-btn" onClick={handleAddCharacter}>
+                        <button type="button" className="ct-modal-btn" onClick={handleAddCharacter}>
                             Add {character.name} (Roll Init)
                         </button>
                     )}
 
                     <div className="ct-divider">OR Add Monster</div>
-
-                    <input
-                        placeholder="Name"
-                        value={newMonster.name}
-                        onChange={(e) => setNewMonster({ ...newMonster, name: e.target.value })}
-                    />
-                    <div className="ct-row">
+                    <form
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            handleAddMonster();
+                        }}
+                    >
                         <input
-                            type="number"
-                            placeholder="HP"
-                            value={newMonster.hp}
-                            onChange={(e) =>
-                                setNewMonster({ ...newMonster, hp: Number(e.target.value) })
-                            }
+                            placeholder="Name"
+                            value={newMonster.name}
+                            onChange={(e) => setNewMonster({ ...newMonster, name: e.target.value })}
                         />
-                        <input
-                            type="number"
-                            placeholder="AC"
-                            value={newMonster.ac}
-                            onChange={(e) =>
-                                setNewMonster({ ...newMonster, ac: Number(e.target.value) })
-                            }
-                        />
-                        <input
-                            type="number"
-                            placeholder="Init"
-                            value={newMonster.initiative}
-                            onChange={(e) =>
-                                setNewMonster({ ...newMonster, initiative: Number(e.target.value) })
-                            }
-                        />
-                    </div>
-                    <button className="ct-modal-btn apply" onClick={handleAddMonster}>
-                        Add Monster
-                    </button>
-
+                        <div className="ct-row">
+                            <input
+                                type="number"
+                                placeholder="HP"
+                                value={newMonster.hp}
+                                onChange={(e) =>
+                                    setNewMonster({ ...newMonster, hp: Number(e.target.value) })
+                                }
+                            />
+                            <input
+                                type="number"
+                                placeholder="AC"
+                                value={newMonster.ac}
+                                onChange={(e) =>
+                                    setNewMonster({ ...newMonster, ac: Number(e.target.value) })
+                                }
+                            />
+                            <input
+                                type="number"
+                                placeholder="Init"
+                                value={newMonster.initiative}
+                                onChange={(e) =>
+                                    setNewMonster({
+                                        ...newMonster,
+                                        initiative: Number(e.target.value),
+                                    })
+                                }
+                            />
+                        </div>
+                        <button type="submit" className="ct-modal-btn apply">
+                            Add Monster
+                        </button>
+                    </form>
                     <button
+                        type="button"
                         className="ct-modal-btn"
                         onClick={() => setShowImportModal(true)}
                         style={{
@@ -252,7 +261,7 @@ const CombatTracker: React.FC = () => {
                             border: '1px solid var(--color-primary)',
                         }}
                     >
-                        🔍 Search Open5e Bestiary
+                        Search Open5e Bestiary
                     </button>
                 </div>
             </Modal>

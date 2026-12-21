@@ -62,8 +62,14 @@ const ExpEditPopup: React.FC<Props> = ({
                             <input
                                 type="number"
                                 value={expInput}
-                                onChange={(e) => setExpInput(Number(e.target.value))}
                                 min="0"
+                                onChange={(e) => setExpInput(Number(e.target.value))}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        onAddExp(expInput);
+                                        close();
+                                    }
+                                }}
                             />
                             <button
                                 onClick={() => {

@@ -67,6 +67,12 @@ const HpEditPopup: React.FC<Props> = ({
                                 value={hpInput}
                                 min="0"
                                 onChange={(e) => setHpInput(Number(e.target.value))}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        onAddHp(hpInput);
+                                        close();
+                                    }
+                                }}
                             />
                             <button
                                 onClick={() => {
@@ -94,6 +100,12 @@ const HpEditPopup: React.FC<Props> = ({
                                 value={tempInput}
                                 min="0"
                                 onChange={(e) => setTempInput(Number(e.target.value))}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        onAddTempHp(tempInput);
+                                        close();
+                                    }
+                                }}
                             />
                             <button
                                 onClick={() => {

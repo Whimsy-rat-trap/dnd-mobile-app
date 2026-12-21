@@ -697,143 +697,157 @@ const SpellsLibrary: React.FC = () => {
                     resetForm();
                 }}
             >
-                <h3>{editingSpellId ? 'Edit Custom Spell' : 'Create Custom Spell'}</h3>
-                <div className="sl-create-form">
-                    <div className="sl-form-group">
-                        <label>Spell Name *</label>
-                        <input
-                            type="text"
-                            value={newSpell.name}
-                            onChange={(e) => setNewSpell({ ...newSpell, name: e.target.value })}
-                            placeholder="Enter spell name"
-                        />
-                    </div>
-                    <div className="sl-form-group">
-                        <label>Level</label>
-                        <select
-                            value={newSpell.level}
-                            onChange={(e) =>
-                                setNewSpell({ ...newSpell, level: Number(e.target.value) })
-                            }
-                        >
-                            {Array.from({ length: 10 }, (_, i) => i).map((lvl) => (
-                                <option key={lvl} value={lvl}>
-                                    {lvl === 0 ? 'Cantrip' : `Level ${lvl}`}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="sl-form-group">
-                        <label>School</label>
-                        <select
-                            value={newSpell.school}
-                            onChange={(e) => setNewSpell({ ...newSpell, school: e.target.value })}
-                        >
-                            {SCHOOLS.map((s) => (
-                                <option key={s} value={s}>
-                                    {s}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="sl-form-group">
-                        <label>Casting Time</label>
-                        <select
-                            value={newSpell.castingTime}
-                            onChange={(e) =>
-                                setNewSpell({ ...newSpell, castingTime: e.target.value })
-                            }
-                        >
-                            {CASTING_TIMES.map((t) => (
-                                <option key={t} value={t}>
-                                    {t}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="sl-form-group">
-                        <label>Range</label>
-                        <select
-                            value={newSpell.range}
-                            onChange={(e) => setNewSpell({ ...newSpell, range: e.target.value })}
-                        >
-                            {RANGES.map((r) => (
-                                <option key={r} value={r}>
-                                    {r}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="sl-form-group">
-                        <label>Components</label>
-                        <div className="sl-component-selector">
-                            <div className="sl-component-tags">
-                                {newSpell.components.map((comp) => (
-                                    <span key={comp} className="sl-component-tag">
-                                        {comp}
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        handleSaveSpell();
+                    }}
+                >
+                    <h3>{editingSpellId ? 'Edit Custom Spell' : 'Create Custom Spell'}</h3>
+                    <div className="sl-create-form">
+                        <div className="sl-form-group">
+                            <label>Spell Name *</label>
+                            <input
+                                type="text"
+                                value={newSpell.name}
+                                onChange={(e) => setNewSpell({ ...newSpell, name: e.target.value })}
+                                placeholder="Enter spell name"
+                            />
+                        </div>
+                        <div className="sl-form-group">
+                            <label>Level</label>
+                            <select
+                                value={newSpell.level}
+                                onChange={(e) =>
+                                    setNewSpell({ ...newSpell, level: Number(e.target.value) })
+                                }
+                            >
+                                {Array.from({ length: 10 }, (_, i) => i).map((lvl) => (
+                                    <option key={lvl} value={lvl}>
+                                        {lvl === 0 ? 'Cantrip' : `Level ${lvl}`}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="sl-form-group">
+                            <label>School</label>
+                            <select
+                                value={newSpell.school}
+                                onChange={(e) =>
+                                    setNewSpell({ ...newSpell, school: e.target.value })
+                                }
+                            >
+                                {SCHOOLS.map((s) => (
+                                    <option key={s} value={s}>
+                                        {s}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="sl-form-group">
+                            <label>Casting Time</label>
+                            <select
+                                value={newSpell.castingTime}
+                                onChange={(e) =>
+                                    setNewSpell({ ...newSpell, castingTime: e.target.value })
+                                }
+                            >
+                                {CASTING_TIMES.map((t) => (
+                                    <option key={t} value={t}>
+                                        {t}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="sl-form-group">
+                            <label>Range</label>
+                            <select
+                                value={newSpell.range}
+                                onChange={(e) =>
+                                    setNewSpell({ ...newSpell, range: e.target.value })
+                                }
+                            >
+                                {RANGES.map((r) => (
+                                    <option key={r} value={r}>
+                                        {r}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="sl-form-group">
+                            <label>Components</label>
+                            <div className="sl-component-selector">
+                                <div className="sl-component-tags">
+                                    {newSpell.components.map((comp) => (
+                                        <span key={comp} className="sl-component-tag">
+                                            {comp}
+                                            <button
+                                                type="button"
+                                                className="sl-component-remove"
+                                                onClick={() => removeComponent(comp)}
+                                            >
+                                                ✕
+                                            </button>
+                                        </span>
+                                    ))}
+                                </div>
+                                <div className="sl-component-options">
+                                    {COMPONENT_OPTIONS.map((comp) => (
                                         <button
+                                            key={comp}
                                             type="button"
-                                            className="sl-component-remove"
-                                            onClick={() => removeComponent(comp)}
+                                            className={`sl-component-option-btn ${newSpell.components.includes(comp) ? 'sl-active' : ''}`}
+                                            onClick={() => toggleComponent(comp)}
                                         >
-                                            ✕
+                                            {comp}
                                         </button>
-                                    </span>
-                                ))}
-                            </div>
-                            <div className="sl-component-options">
-                                {COMPONENT_OPTIONS.map((comp) => (
-                                    <button
-                                        key={comp}
-                                        type="button"
-                                        className={`sl-component-option-btn ${newSpell.components.includes(comp) ? 'sl-active' : ''}`}
-                                        onClick={() => toggleComponent(comp)}
-                                    >
-                                        {comp}
-                                    </button>
-                                ))}
+                                    ))}
+                                </div>
                             </div>
                         </div>
+                        <div className="sl-form-group">
+                            <label>Element</label>
+                            <select
+                                value={newSpell.element}
+                                onChange={(e) =>
+                                    setNewSpell({ ...newSpell, element: e.target.value })
+                                }
+                            >
+                                {ELEMENTS.map((el) => (
+                                    <option key={el} value={el}>
+                                        {el}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="sl-form-group">
+                            <label>Description *</label>
+                            <textarea
+                                value={newSpell.description}
+                                onChange={(e) =>
+                                    setNewSpell({ ...newSpell, description: e.target.value })
+                                }
+                                placeholder="Enter spell description"
+                                rows={3}
+                            />
+                        </div>
                     </div>
-                    <div className="sl-form-group">
-                        <label>Element</label>
-                        <select
-                            value={newSpell.element}
-                            onChange={(e) => setNewSpell({ ...newSpell, element: e.target.value })}
+                    <div className="modal-actions">
+                        <button
+                            type="button"
+                            className="modal-btn cancel"
+                            onClick={() => {
+                                setShowCreateModal(false);
+                                resetForm();
+                            }}
                         >
-                            {ELEMENTS.map((el) => (
-                                <option key={el} value={el}>
-                                    {el}
-                                </option>
-                            ))}
-                        </select>
+                            Cancel
+                        </button>
+                        <button type="submit" className="modal-btn apply">
+                            {editingSpellId ? 'Update' : 'Create'}
+                        </button>
                     </div>
-                    <div className="sl-form-group">
-                        <label>Description *</label>
-                        <textarea
-                            value={newSpell.description}
-                            onChange={(e) =>
-                                setNewSpell({ ...newSpell, description: e.target.value })
-                            }
-                            placeholder="Enter spell description"
-                            rows={3}
-                        />
-                    </div>
-                </div>
-                <div className="modal-actions">
-                    <button
-                        className="modal-btn cancel"
-                        onClick={() => {
-                            setShowCreateModal(false);
-                            resetForm();
-                        }}
-                    >
-                        Cancel
-                    </button>
-                    <button className="modal-btn apply" onClick={handleSaveSpell}>
-                        {editingSpellId ? 'Update' : 'Create'}
-                    </button>
-                </div>
+                </form>
             </Modal>
 
             {/* Open5e Import Modal */}
