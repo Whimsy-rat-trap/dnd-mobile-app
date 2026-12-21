@@ -18,6 +18,7 @@ import { ItemProvider } from './context/ItemContext';
 import { CombatProvider } from './context/CombatContext';
 import CombatTracker from './pages/CombatTracker';
 import { ToastProvider } from './context/ToastContext';
+import ScrollToTop from './components/ScrollToTop';
 
 const App: React.FC = () => {
     return (
@@ -27,6 +28,7 @@ const App: React.FC = () => {
                     <SpellProvider>
                         <ItemProvider>
                             <BrowserRouter>
+                                <ScrollToTop />
                                 <ToastProvider>
                                     <div className="app-container">
                                         <div className="page-content">
