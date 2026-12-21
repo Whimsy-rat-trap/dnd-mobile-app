@@ -71,6 +71,11 @@ const CombatTracker: React.FC = () => {
     const runImportSearch = async (offset: number, append: boolean) => {
         setIsImportLoading(true);
         setImportError(null);
+        if (!append) {
+            // Clears stale results while loading a fresh ones
+            setImportResults([]);
+            setImportTotal(0);
+        }
         try {
             const { results, count } = await fetchOpen5eMonsters(importSearch, offset);
             setImportTotal(count);
@@ -277,18 +282,35 @@ const CombatTracker: React.FC = () => {
                             value={importSearch}
                             onChange={(e) => setImportSearch(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && handleImportSearch()}
+                            disabled={isImportLoading}
                         />
                         <button onClick={handleImportSearch} disabled={isImportLoading}>
-                            {isImportLoading ? '...' : 'Search'}
+                            {isImportLoading ? (
+                                <>
+                                    <span className="ct-spinner" /> Searching...
+                                </>
+                            ) : (
+                                'Search'
+                            )}
                         </button>
                     </div>
                     {importError && <div className="ct-import-error">{importError}</div>}
-                    {importResults.length > 0 && (
+                    {importResults.length > 0 && !isImportLoading && (
                         <div className="ct-import-count">
                             Showing {importResults.length} of {importTotal}
                         </div>
                     )}
                     <div className="ct-import-results">
+                        {isImportLoading && importResults.length === 0 && (
+                            <p className="ct-import-empty">Searching…</p>
+                        )}
+                        {importResults.length === 0 && !isImportLoading && (
+                            <p className="ct-import-empty">
+                                {importSearch
+                                    ? 'No monsters found.'
+                                    : 'Enter a search term to find monsters.'}
+                            </p>
+                        )}
                         {importResults.map((monster) => (
                             <div key={monster.id} className="ct-import-item">
                                 <div className="ct-import-item-info">

@@ -101,13 +101,13 @@ const SpellsLibrary: React.FC = () => {
     const hasTome = character ? hasPactOfTheTome(character) : false;
     const hasBook = character ? hasBookOfAncientSecrets(character) : false;
 
-    // === Available ===
+    // Available
     const availableSpellNames = useMemo(() => {
         if (!character) return new Set<string>();
         return new Set(getSpellsAvailableToCharacter(character).map((s) => s.name.toLowerCase()));
     }, [character]);
 
-    // === Magical Secrets ===
+    // Magical Secrets
     const msMax = character ? getMaxMagicalSecretsForCharacter(character) : 0;
     const msUsed = character ? getUsedMagicalSecretsCount(character) : 0;
     const msCandidates = useMemo(() => {
@@ -115,14 +115,14 @@ const SpellsLibrary: React.FC = () => {
         return new Set(getMagicalSecretsCandidates(character).map((s) => s.name.toLowerCase()));
     }, [character, msMax]);
 
-    // === Pact of the Tome ===
+    // Pact of the Tome
     const tomeUsed = character ? getPactOfTomeCantripsUsed(character) : 0;
     const tomeCandidates = useMemo(() => {
         if (!character || !hasTome) return new Set<string>();
         return new Set(getPactOfTomeCantripCandidates(character).map((s) => s.name.toLowerCase()));
     }, [character, hasTome]);
 
-    // === Book of Ancient Secrets ===
+    // Book of Ancient Secrets
     const ancientUsed = character ? getBookOfAncientSecretsUsed(character) : 0;
     const ancientMaxLevel = character ? getMaxBookOfAncientSecretsRitualLevel(character) : 0;
     const ancientCandidates = useMemo(() => {
@@ -437,6 +437,11 @@ const SpellsLibrary: React.FC = () => {
     const runImportSearch = async (offset: number, append: boolean) => {
         setIsImportLoading(true);
         setImportError(null);
+        if (!append) {
+            // Clear old results while loading new ones
+            setImportResults([]);
+            setImportTotal(0);
+        }
         try {
             const { results, count } = await fetchOpen5eSpells({ search: importSearch }, offset);
             setImportTotal(count);
@@ -609,7 +614,7 @@ const SpellsLibrary: React.FC = () => {
                         const inBook = !!bookSpell;
                         const isCustom = spell.isCustom || false;
 
-                        // Определяем, как это заклинание можно добавить в текущем табе
+                        // Determine how this spell can be added in the current tab
                         let addMode:
                             'normal' | 'magical-secret' | 'pact-of-tome' | 'ancient-secret' =
                             'normal';
@@ -861,71 +866,58 @@ const SpellsLibrary: React.FC = () => {
                             value={importSearch}
                             onChange={(e) => setImportSearch(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && handleImportSearch()}
+                            disabled={isImportLoading}
                         />
                         <button onClick={handleImportSearch} disabled={isImportLoading}>
-                            {isImportLoading ? 'Searching...' : 'Search'}
+                            {isImportLoading ? (
+                                <>
+                                    <span className="sl-spinner" /> Searching...
+                                </>
+                            ) : (
+                                'Search'
+                            )}
                         </button>
                     </div>
                     {importError && <div className="sl-import-error">{importError}</div>}
-                    <Modal isOpen={showImportModal} onClose={() => setShowImportModal(false)}>
-                        <div className="sl-import-modal-content">
-                            <h3>Import Spells from Open5e (SRD)</h3>
-                            <div className="sl-import-search">
-                                <input
-                                    type="text"
-                                    placeholder="Search spells (e.g., fireball)"
-                                    value={importSearch}
-                                    onChange={(e) => setImportSearch(e.target.value)}
-                                    onKeyDown={(e) => e.key === 'Enter' && handleImportSearch()}
-                                />
-                                <button onClick={handleImportSearch} disabled={isImportLoading}>
-                                    {isImportLoading ? '...' : 'Search'}
-                                </button>
-                            </div>
-                            {importError && <div className="sl-import-error">{importError}</div>}
-                            {importResults.length > 0 && (
-                                <div className="sl-import-count">
-                                    Showing {importResults.length} of {importTotal}
-                                </div>
-                            )}
-                            <div className="sl-import-results">
-                                {importResults.length === 0 && !isImportLoading && (
-                                    <p className="sl-import-empty">
-                                        {importSearch
-                                            ? 'No spells found.'
-                                            : 'Enter a search term to find spells.'}
-                                    </p>
-                                )}
-                                {importResults.map((spell) => (
-                                    <div key={spell.id} className="sl-import-item">
-                                        <div className="sl-import-item-info">
-                                            <span className="sl-import-item-name">
-                                                {spell.name}
-                                            </span>
-                                            <span className="sl-import-item-level">
-                                                {spell.level === 0
-                                                    ? 'Cantrip'
-                                                    : `Level ${spell.level}`}
-                                            </span>
-                                        </div>
-                                        <button
-                                            className="sl-import-add-btn"
-                                            onClick={() => handleImportSpells([spell])}
-                                        >
-                                            Import
-                                        </button>
-                                    </div>
-                                ))}
-                            </div>
-                            {hasMore && !isImportLoading && (
-                                <button className="sl-import-more" onClick={handleLoadMore}>
-                                    Load{' '}
-                                    {Math.min(SPELL_PAGE_SIZE, importTotal - importResults.length)}{' '}
-                                    more
-                                </button>
-                            )}
+                    {importResults.length > 0 && !isImportLoading && (
+                        <div className="sl-import-count">
+                            Showing {importResults.length} of {importTotal}
                         </div>
-                    </Modal>
+                    )}
+                    <div className="sl-import-results">
+                        {isImportLoading && importResults.length === 0 && (
+                            <p className="sl-import-empty">Searching…</p>
+                        )}
+                        {importResults.length === 0 && !isImportLoading && (
+                            <p className="sl-import-empty">
+                                {importSearch
+                                    ? 'No spells found.'
+                                    : 'Enter a search term to find spells.'}
+                            </p>
+                        )}
+                        {importResults.map((spell) => (
+                            <div key={spell.id} className="sl-import-item">
+                                <div className="sl-import-item-info">
+                                    <span className="sl-import-item-name">{spell.name}</span>
+                                    <span className="sl-import-item-level">
+                                        {spell.level === 0 ? 'Cantrip' : `Level ${spell.level}`}
+                                    </span>
+                                </div>
+                                <button
+                                    className="sl-import-add-btn"
+                                    onClick={() => handleImportSpells([spell])}
+                                >
+                                    Import
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                    {hasMore && !isImportLoading && (
+                        <button className="sl-import-more" onClick={handleLoadMore}>
+                            Load {Math.min(SPELL_PAGE_SIZE, importTotal - importResults.length)}{' '}
+                            more
+                        </button>
+                    )}
                 </div>
             </Modal>
         </div>
