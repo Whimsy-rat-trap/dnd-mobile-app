@@ -297,7 +297,8 @@ const CombatTracker: React.FC = () => {
                     {importError && <div className="ct-import-error">{importError}</div>}
                     {importResults.length > 0 && !isImportLoading && (
                         <div className="ct-import-count">
-                            Showing {importResults.length} of {importTotal}
+                            Found {importTotal} monster{importTotal === 1 ? '' : 's'} · showing{' '}
+                            {importResults.length}
                         </div>
                     )}
                     <div className="ct-import-results">

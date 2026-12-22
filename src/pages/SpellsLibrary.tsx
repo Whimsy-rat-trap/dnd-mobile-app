@@ -522,6 +522,12 @@ const SpellsLibrary: React.FC = () => {
                     onFilterClick={() => setShowFilterModal(true)}
                 />
 
+                <div className="sl-results-count">
+                    {filteredSpells.length === allSpells.length
+                        ? `${allSpells.length} spell${allSpells.length === 1 ? '' : 's'}`
+                        : `${filteredSpells.length} of ${allSpells.length} spells`}
+                </div>
+
                 {/* Warlock Configuration (Pact Boon + Book of Ancient Secrets invocation) */}
                 {character && isWarlock && (
                     <div className="sl-warlock-options">
@@ -881,7 +887,8 @@ const SpellsLibrary: React.FC = () => {
                     {importError && <div className="sl-import-error">{importError}</div>}
                     {importResults.length > 0 && !isImportLoading && (
                         <div className="sl-import-count">
-                            Showing {importResults.length} of {importTotal}
+                            Found {importTotal} spell{importTotal === 1 ? '' : 's'} · showing{' '}
+                            {importResults.length}
                         </div>
                     )}
                     <div className="sl-import-results">
