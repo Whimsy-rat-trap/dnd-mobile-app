@@ -106,7 +106,17 @@ export interface Character {
         sp: number;
         cp: number;
     };
-    diceLogs: Record<number, { result: number; timestamp: number }[]>;
+    diceLogs: Record<
+        number,
+        Array<{
+            result: number;
+            timestamp: number;
+            /** For d20 with advantage/disadvantage. */
+            mode?: 'normal' | 'advantage' | 'disadvantage';
+            /** The rejected d20 roll (only set when mode is adv/disadv). */
+            alternate?: number;
+        }>
+    >;
     // Death Saving Throws
     deathSuccesses: number;
     deathFailures: number;

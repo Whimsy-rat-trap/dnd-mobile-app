@@ -54,15 +54,22 @@ export const useCharacterMisc = (
             });
     };
 
-    const addDiceLog = (characterId: string, sides: number, result: number) => {
+    const addDiceLog = (
+        characterId: string,
+        sides: number,
+        result: number,
+        meta?: { mode?: 'normal' | 'advantage' | 'disadvantage'; alternate?: number }
+    ) => {
         const char = getCharacter(characterId);
         if (!char) return;
         const logs = char.diceLogs || {};
+        const entry = {
+            result,
+            timestamp: Date.now(),
+            ...(meta ?? {}),
+        };
         updateCharacter(characterId, {
-            diceLogs: {
-                ...logs,
-                [sides]: [...(logs[sides] || []), { result, timestamp: Date.now() }],
-            },
+            diceLogs: { ...logs, [sides]: [...(logs[sides] || []), entry] },
         });
     };
 

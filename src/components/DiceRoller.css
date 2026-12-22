@@ -152,3 +152,33 @@
     font-size: 14px;
     line-height: 1;
 }
+
+/* Advantage/Disadvantage pair display */
+.dice-pair {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    gap: 1px;
+}
+
+.dice-pair .dice-chosen {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.dice-pair .dice-alt {
+    font-size: 9px;
+    font-weight: 400;
+    opacity: 0.55;
+    text-decoration: line-through;
+}
+
+/* Mode indicator on the dice button */
+.dice-btn.dice-mode-advantage {
+    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.55);
+}
+
+.dice-btn.dice-mode-disadvantage {
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.55);
+}

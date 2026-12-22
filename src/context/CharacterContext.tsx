@@ -56,7 +56,12 @@ export interface CharacterContextType {
     addCampaignToCharacter: (characterId: string, campaign: Omit<Campaign, 'id'>) => void;
     removeCampaignFromCharacter: (characterId: string, campaignId: string) => void;
     updateCampaign: (characterId: string, campaignId: string, updates: Partial<Campaign>) => void;
-    addDiceLog: (characterId: string, sides: number, result: number) => void;
+    addDiceLog: (
+        characterId: string,
+        sides: number,
+        result: number,
+        meta?: { mode?: 'normal' | 'advantage' | 'disadvantage'; alternate?: number }
+    ) => void;
     startConcentration: (characterId: string, spellId: string) => void;
     endConcentration: (characterId: string) => void;
     makeConcentrationCheck: (characterId: string, damage: number) => void;

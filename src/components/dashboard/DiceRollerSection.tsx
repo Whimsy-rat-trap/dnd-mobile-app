@@ -1,17 +1,29 @@
-import React from 'react';
+import React, { useState } from 'react';
 import DiceRoller from '../DiceRoller';
+import { RollMode } from '../../utils/diceUtils';
 
 interface DiceRollerSectionProps {
     diceTypes: number[];
-    logs: Record<number, { result: number; timestamp: number }[]>;
+    logs: Record<
+        number,
+        Array<{
+            result: number;
+            timestamp: number;
+            mode?: RollMode;
+            alternate?: number;
+        }>
+    >;
     openSections: Record<number, boolean>;
     toggleSection: (diceType: number) => void;
     getResultColor: (diceType: number, result: number) => string;
-    addDiceLog: (characterId: string, sides: number, result: number) => void;
+    addDiceLog: (
+        characterId: string,
+        sides: number,
+        result: number,
+        meta?: { mode?: RollMode; alternate?: number }
+    ) => void;
     characterId: string;
-    /** Есть ли у персонажа Inspiration. */
     inspirationAvailable?: boolean;
-    /** Колбэк — тратит inspiration, возвращает true при успехе. */
     onSpendInspiration?: () => boolean;
 }
 
@@ -26,17 +38,64 @@ const DiceRollerSection: React.FC<DiceRollerSectionProps> = ({
     inspirationAvailable = false,
     onSpendInspiration,
 }) => {
+    const [d20Mode, setD20Mode] = useState<RollMode>('normal');
+
     return (
         <div className="db-dice-roller">
             <div className="db-dice-title">Dice Roller</div>
+
+            <div className="db-dice-mode-row">
+                <span className="db-dice-mode-label">D20 mode:</span>
+                <div className="db-dice-mode-toggle">
+                    <button
+                        type="button"
+                        className={`db-dice-mode-btn db-mode-normal ${
+                            d20Mode === 'normal' ? 'active' : ''
+                        }`}
+                        onClick={() => setD20Mode('normal')}
+                    >
+                        Normal
+                    </button>
+                    <button
+                        type="button"
+                        className={`db-dice-mode-btn db-mode-advantage ${
+                            d20Mode === 'advantage' ? 'active' : ''
+                        }`}
+                        onClick={() => setD20Mode('advantage')}
+                    >
+                        ▲ Adv
+                    </button>
+                    <button
+                        type="button"
+                        className={`db-dice-mode-btn db-mode-disadvantage ${
+                            d20Mode === 'disadvantage' ? 'active' : ''
+                        }`}
+                        onClick={() => setD20Mode('disadvantage')}
+                    >
+                        ▼ Disadv
+                    </button>
+                </div>
+            </div>
+
             <div className="db-dice-grid">
                 {diceTypes.map((sides) => (
                     <DiceRoller
                         key={sides}
                         sides={sides}
-                        onRoll={(result) => addDiceLog(characterId, sides, result)}
+                        onRoll={(result, rollData) => {
+                            if (rollData && rollData.mode !== 'normal') {
+                                const alt = rollData.rolls.find((r) => r !== rollData.chosen);
+                                addDiceLog(characterId, sides, result, {
+                                    mode: rollData.mode,
+                                    alternate: alt,
+                                });
+                            } else {
+                                addDiceLog(characterId, sides, result);
+                            }
+                        }}
                         rerollAvailable={inspirationAvailable}
                         onRerollRequest={onSpendInspiration}
+                        mode={sides === 20 ? d20Mode : 'normal'}
                     />
                 ))}
             </div>
@@ -94,6 +153,11 @@ const DiceRollerSection: React.FC<DiceRollerSectionProps> = ({
                                                             }}
                                                         >
                                                             {log.result}
+                                                            {log.alternate !== undefined && (
+                                                                <span className="db-log-alt">
+                                                                    {log.alternate}
+                                                                </span>
+                                                            )}
                                                         </span>
                                                         <span className="db-log-time">
                                                             {new Date(

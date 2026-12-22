@@ -1,18 +1,19 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { rollD20, RollMode, D20RollResult } from '../utils/diceUtils';
 import './DiceRoller.css';
 
 interface DiceRollerProps {
     sides: number;
-    onRoll?: (result: number) => void;
+    onRoll?: (result: number, rollData?: D20RollResult) => void;
     label?: string;
     disabled?: boolean;
     initialResult?: number;
     autoRoll?: boolean;
     displayOnly?: boolean;
-    /** Есть ли у персонажа Inspiration для переброса. */
     rerollAvailable?: boolean;
-    /** Колбэк при клике на "Reroll". Возвращает true, если переброс разрешён (inspiration потрачена). */
     onRerollRequest?: () => boolean;
+    /** d20 only: advantage/disadvantage mode. Ignored for other sides. */
+    mode?: RollMode;
 }
 
 const DiceRoller: React.FC<DiceRollerProps> = ({
@@ -25,23 +26,46 @@ const DiceRoller: React.FC<DiceRollerProps> = ({
     displayOnly,
     rerollAvailable,
     onRerollRequest,
+    mode = 'normal',
 }) => {
     const [result, setResult] = useState<number | null>(initialResult ?? null);
+    const [d20Result, setD20Result] = useState<D20RollResult | null>(null);
     const [spinning, setSpinning] = useState(false);
 
-    // Memoised so the auto-roll effect can depend on it without looping.
+    const performRoll = useCallback(
+        (reroll: boolean) => {
+            const finalize = () => {
+                if (initialResult !== undefined && !reroll) {
+                    setResult(initialResult);
+                    setSpinning(false);
+                    onRoll?.(initialResult);
+                    return;
+                }
+                if (sides === 20 && mode !== 'normal') {
+                    const d20Res = rollD20(mode, 0);
+                    setD20Result(d20Res);
+                    setResult(d20Res.chosen);
+                    setSpinning(false);
+                    onRoll?.(d20Res.chosen, d20Res);
+                    return;
+                }
+                const res = Math.floor(Math.random() * sides) + 1;
+                setResult(res);
+                setSpinning(false);
+                onRoll?.(res);
+            };
+            setTimeout(finalize, 800);
+        },
+        [initialResult, sides, mode, onRoll]
+    );
+
     const roll = useCallback(() => {
         if (spinning || disabled) return;
         setSpinning(true);
         setResult(null);
-        setTimeout(() => {
-            const res =
-                initialResult !== undefined ? initialResult : Math.floor(Math.random() * sides) + 1;
-            setResult(res);
-            setSpinning(false);
-            if (onRoll) onRoll(res);
-        }, 800);
-    }, [spinning, disabled, initialResult, sides, onRoll]);
+        setD20Result(null);
+        performRoll(false);
+    }, [spinning, disabled, performRoll]);
 
     useEffect(() => {
         if (autoRoll && !spinning && result === null) {
@@ -50,7 +74,6 @@ const DiceRoller: React.FC<DiceRollerProps> = ({
         }
     }, [autoRoll, spinning, result, roll]);
 
-    // Синхронизация, если родитель меняет initialResult (например, после reroll)
     useEffect(() => {
         if (initialResult !== undefined) setResult(initialResult);
     }, [initialResult]);
@@ -62,13 +85,15 @@ const DiceRoller: React.FC<DiceRollerProps> = ({
         if (displayOnly) return;
         setSpinning(true);
         setResult(null);
-        setTimeout(() => {
-            const res = Math.floor(Math.random() * sides) + 1;
-            setResult(res);
-            setSpinning(false);
-            if (onRoll) onRoll(res);
-        }, 800);
+        setD20Result(null);
+        performRoll(true);
     };
+
+    const showBothRolls = sides === 20 && d20Result !== null && mode !== 'normal';
+    const altRoll =
+        showBothRolls && d20Result
+            ? (d20Result.rolls.find((r) => r !== d20Result.chosen) ?? null)
+            : null;
 
     const displayText = result !== null ? result : sides === 20 ? '20' : `D${sides}`;
     const showReroll = Boolean(
@@ -80,20 +105,29 @@ const DiceRoller: React.FC<DiceRollerProps> = ({
         !disabled
     );
 
+    const modeClass = sides === 20 && mode !== 'normal' ? `dice-mode-${mode}` : '';
+
     return (
         <div className="dice-roller-component">
             {label && <span className="dice-label">{label}</span>}
             {!displayOnly ? (
                 <button
-                    className={`dice-btn dice-${sides} ${spinning ? 'spinning' : ''}`}
+                    className={`dice-btn dice-${sides} ${spinning ? 'spinning' : ''} ${modeClass}`}
                     onClick={roll}
                     disabled={spinning || disabled}
                 >
-                    <span>{displayText}</span>
+                    {showBothRolls && d20Result ? (
+                        <span className="dice-pair">
+                            <span className="dice-chosen">{d20Result.chosen}</span>
+                            {altRoll !== null && <span className="dice-alt">{altRoll}</span>}
+                        </span>
+                    ) : (
+                        <span>{displayText}</span>
+                    )}
                 </button>
             ) : (
                 <div
-                    className={`dice-btn dice-${sides} ${spinning ? 'spinning' : ''}`}
+                    className={`dice-btn dice-${sides} ${spinning ? 'spinning' : ''} ${modeClass}`}
                     style={{ cursor: 'default' }}
                 >
                     <span>{displayText}</span>
