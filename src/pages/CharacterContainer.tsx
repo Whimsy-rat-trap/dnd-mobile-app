@@ -39,6 +39,7 @@ import { canSwapSpellOnLongRest } from '../utils/spellSwap';
 import './CharacterContainer.css';
 import { Character } from '../types/Character';
 import { getProficiencyBonus } from '../utils/proficiency';
+import { useToast } from '../context/ToastContext';
 
 const CharacterContainer: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -65,6 +66,8 @@ const CharacterContainer: React.FC = () => {
         applyPartialRecoveryFeature,
         addDiceLog,
     } = useCharacters();
+
+    const toast = useToast();
 
     const character = id ? getCharacter(id) : undefined;
 
@@ -221,7 +224,7 @@ const CharacterContainer: React.FC = () => {
         const newHp = Math.min(character.hp + result.heal, character.maxHp);
         updateCharacter(character.id, { hp: newHp });
 
-        alert(
+        toast.info(
             `Rolled d${result.sides}: ${result.roll} + CON ${result.conMod >= 0 ? '+' : ''}${result.conMod} = ${result.heal} HP restored.`
         );
     };

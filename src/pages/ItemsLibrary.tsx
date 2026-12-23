@@ -11,6 +11,7 @@ import FilterModal, { FilterField } from '../components/FilterModal';
 import Modal from '../components/Modal';
 import './ItemsLibrary.css';
 import { InventoryItem } from '../types/Character';
+import { useToast } from '../context/ToastContext';
 
 const ItemsLibrary: React.FC = () => {
     const navigate = useNavigate();
@@ -40,6 +41,8 @@ const ItemsLibrary: React.FC = () => {
         healingDice: '',
         uses: undefined,
     });
+
+    const toast = useToast();
 
     // Автоматическое открытие модалки при ?create=true
     useEffect(() => {
@@ -133,12 +136,12 @@ const ItemsLibrary: React.FC = () => {
 
     const handleAddToInventory = (item: LibraryItem) => {
         if (!targetCharacterId) {
-            alert('No character selected. Please go to Inventory first.');
+            toast.error('No character selected. Please go to Inventory first.');
             return;
         }
         const character = getCharacter(targetCharacterId);
         if (!character) {
-            alert('Character not found.');
+            toast.error('Character not found.');
             return;
         }
 
@@ -164,12 +167,12 @@ const ItemsLibrary: React.FC = () => {
             stealthDisadvantage: item.stealthDisadvantage,
         };
         addItemToInventory(targetCharacterId, inventoryItem);
-        alert(`Added "${item.name}" to inventory!`);
+        toast.error(`Added "${item.name}" to inventory!`);
     };
 
     const handleCreateItem = () => {
         if (!newItem.name.trim()) {
-            alert('Please enter an item name.');
+            toast.error('Please enter an item name.');
             return;
         }
 

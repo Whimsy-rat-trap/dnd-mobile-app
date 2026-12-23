@@ -11,6 +11,7 @@ import { SCHOOLS, getElementFromSpell } from '../utils/spellUtils';
 import { COMPONENT_OPTIONS } from '../constants/spellOptions';
 import { Spell } from '../types/Character';
 import './SpellbookContainer.css';
+import { useToast } from '../context/ToastContext';
 
 type FilterType = 'all' | 'prepared' | 'notPrepared';
 type SpellTypeFilter = 'all' | 'standard' | 'custom' | 'racial';
@@ -28,6 +29,8 @@ const SpellbookContainer: React.FC = () => {
         spendPactSlot,
     } = useCharacters();
     const character = currentCharacterId ? getCharacter(currentCharacterId) : undefined;
+
+    const toast = useToast();
 
     const [activeLevel, setActiveLevel] = useState<number>(0);
     const [searchQuery, setSearchQuery] = useState('');
@@ -179,7 +182,7 @@ const SpellbookContainer: React.FC = () => {
                 : spendSpellSlot(character.id, level);
 
             if (!success) {
-                alert('No spell slot available.');
+                toast.error('No spell slot available.');
                 return;
             }
         }

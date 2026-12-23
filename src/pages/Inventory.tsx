@@ -158,7 +158,7 @@ const Inventory: React.FC = () => {
             const item = character.inventory.find((i) => i.id === itemId);
             const attunedCount = getAttunementCount(character);
             if (item && item.attunement && !item.attuned && attunedCount >= MAX_ATTUNEMENT_SLOTS) {
-                alert(
+                toast.error(
                     `Cannot attune: you already have ${MAX_ATTUNEMENT_SLOTS} attuned items. ` +
                         `Break attunement with another item first.`
                 );

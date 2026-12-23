@@ -29,6 +29,8 @@ import { useCreateCharacterHp } from '../hooks/useCreateCharacterHp';
 
 import './CreateCharacter.css';
 
+import { useToast } from '../context/ToastContext';
+
 interface ClassLevelState {
     className: string;
     level: number;
@@ -41,6 +43,8 @@ const CreateCharacter: React.FC = () => {
     const today = new Date().toISOString().split('T')[0];
     const [searchParams] = useSearchParams();
     const isCreative = searchParams.get('mode') === 'creative';
+
+    const toast = useToast();
 
     // Основные данные формы
     const [formData, setFormData] = useState({
@@ -267,7 +271,7 @@ const CreateCharacter: React.FC = () => {
         // Валидация HP
         if (!isCreative && !hp.isComplete) {
             const neededRolls = formData.level - 1;
-            alert(
+            toast.error(
                 `Please roll HP for all levels (${neededRolls} rolls needed). Currently: ${hp.rolledHps.length}`
             );
             return;
@@ -276,12 +280,12 @@ const CreateCharacter: React.FC = () => {
         // Валидация расовых навыков/инструментов
         const skillData = RACIAL_SKILLS[formData.race];
         if (skillData?.choose && selectedRacialSkills.some((s) => s === '')) {
-            alert(`Please select ${skillData.choose.count} racial skills.`);
+            toast.error(`Please select ${skillData.choose.count} racial skills.`);
             return;
         }
         const toolData = RACIAL_TOOLS[formData.race];
         if (toolData?.choose && selectedRacialTools.some((t) => t === '')) {
-            alert(`Please select ${toolData.choose.count} racial tools.`);
+            toast.error(`Please select ${toolData.choose.count} racial tools.`);
             return;
         }
 

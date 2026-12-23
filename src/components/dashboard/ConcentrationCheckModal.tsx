@@ -1,6 +1,7 @@
 import React from 'react';
 import Modal from '../Modal';
 import { Character } from '../../types/Character';
+import { useToast } from '../../context/ToastContext';
 
 interface Props {
     character: Character;
@@ -9,6 +10,8 @@ interface Props {
 }
 
 const ConcentrationCheckModal: React.FC<Props> = ({ character, concentrationCheck, onResolve }) => {
+    const toast = useToast();
+
     const roll = () => {
         const d20 = Math.floor(Math.random() * 20) + 1;
         const total = d20 + concentrationCheck.conMod;
@@ -16,7 +19,7 @@ const ConcentrationCheckModal: React.FC<Props> = ({ character, concentrationChec
         const spellName =
             character.spells.find((s) => s.id === concentrationCheck.spellId)?.name || 'unknown';
 
-        alert(
+        toast.success(
             `You rolled ${d20} + ${concentrationCheck.conMod} = ${total}. ${
                 success ? 'Concentration maintained!' : `Concentration on "${spellName}" is lost.`
             }`

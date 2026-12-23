@@ -400,11 +400,11 @@ const SpellsLibrary: React.FC = () => {
     const handleSaveSpell = () => {
         const nameTrimmed = newSpell.name.trim();
         if (!nameTrimmed) {
-            alert('Please enter a spell name.');
+            toast.error('Please enter a spell name.');
             return;
         }
         if (!newSpell.description.trim()) {
-            alert('Please enter a spell description.');
+            toast.error('Please enter a spell description.');
             return;
         }
 
@@ -414,7 +414,7 @@ const SpellsLibrary: React.FC = () => {
             ...customSpells.filter((s) => s.id !== editingSpellId).map((s) => s.name.toLowerCase()),
         ];
         if (allSpellNames.includes(nameTrimmed.toLowerCase())) {
-            alert('A spell with this name already exists.');
+            toast.error('A spell with this name already exists.');
             return;
         }
 
@@ -434,8 +434,10 @@ const SpellsLibrary: React.FC = () => {
         if (isEditing) {
             const { isCustom, prepared, ...updateData } = spellData;
             updateCustomSpell(editingSpellId, updateData);
+            toast.success('Spell updated.');
         } else {
             addCustomSpell(spellData);
+            toast.success('Spell added.');
         }
 
         setShowCreateModal(false);

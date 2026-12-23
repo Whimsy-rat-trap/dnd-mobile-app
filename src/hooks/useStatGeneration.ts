@@ -5,6 +5,7 @@ import {
     getPointBuyCost,
     POINT_BUY_POINTS,
 } from '../utils/characterCreationUtils';
+import { useToast } from '../context/ToastContext';
 
 type Abilities = { str: number; dex: number; con: number; int: number; wis: number; cha: number };
 
@@ -12,7 +13,6 @@ export const useStatGeneration = (
     initialAbilities: Abilities,
     onApplyAbilities: (newAbilities: Abilities) => void
 ) => {
-    // Point Buy
     const [showPointBuy, setShowPointBuy] = useState(false);
     const [pointBuyValues, setPointBuyValues] = useState<Abilities>({
         str: 8,
@@ -22,6 +22,8 @@ export const useStatGeneration = (
         wis: 8,
         cha: 8,
     });
+
+    const toast = useToast();
 
     // Roll Distribution
     const [showRollDistribution, setShowRollDistribution] = useState(false);
@@ -35,7 +37,7 @@ export const useStatGeneration = (
         cha: null,
     });
 
-    // --- Point Buy logic ---
+    //  Point Buy logic
     const getRemainingPoints = (): number => {
         const totalCost = Object.values(pointBuyValues).reduce(
             (sum, val) => sum + getPointBuyCost(val),
@@ -79,12 +81,12 @@ export const useStatGeneration = (
         setShowPointBuy(true);
     };
 
-    // --- Standard Array ---
+    // Standard Array
     const applyStandardArray = () => {
         onApplyAbilities(standardArray());
     };
 
-    // --- Roll Distribution ---
+    // Roll Distribution
     const handleRollStats = () => {
         const stats = Array.from({ length: 6 }, () => roll4d6DropLowest());
         setRollValues(stats);
@@ -112,7 +114,7 @@ export const useStatGeneration = (
     const applyRollDistribution = () => {
         const allAssigned = Object.values(statAssignments).every((v) => v !== null);
         if (!allAssigned) {
-            alert('Please assign all rolled values to ability scores.');
+            toast.error('Please assign all rolled values to ability scores.');
             return;
         }
         const newAbilities = { ...initialAbilities };
@@ -126,7 +128,6 @@ export const useStatGeneration = (
     };
 
     return {
-        // Point Buy
         showPointBuy,
         setShowPointBuy,
         pointBuyValues,
