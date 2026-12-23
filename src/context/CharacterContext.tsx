@@ -39,7 +39,8 @@ export interface CharacterContextType {
         characterId: string,
         item: Omit<InventoryItem, 'id'> & { id?: string }
     ) => void;
-    removeItemFromInventory: (characterId: string, itemId: string) => void;
+    removeItemFromInventory: (characterId: string, itemId: string) => InventoryItem | null;
+    restoreItem: (characterId: string, item: InventoryItem) => void;
     updateItemInInventory: (
         characterId: string,
         itemId: string,
@@ -47,7 +48,8 @@ export interface CharacterContextType {
     ) => void;
     addSpellToCharacter: (characterId: string, spell: Omit<Spell, 'id'>) => void;
     addSpellsToCharacter: (characterId: string, spells: Spell[]) => void;
-    removeSpellFromCharacter: (characterId: string, spellId: string) => void;
+    removeSpellFromCharacter: (characterId: string, spellId: string) => Spell | null;
+    restoreSpell: (characterId: string, spell: Spell) => void;
     updateSpell: (characterId: string, spellId: string, updates: Partial<Spell>) => void;
     addQuestToCharacter: (characterId: string, quest: Omit<Quest, 'id'>) => void;
     removeQuestFromCharacter: (characterId: string, questId: string) => void;

@@ -36,10 +36,20 @@ export const useCharacterInventory = (
         updateCharacter(characterId, { inventory: [...char.inventory, newItem] });
     };
 
-    const removeItemFromInventory = (characterId: string, itemId: string) => {
+    const removeItemFromInventory = (characterId: string, itemId: string): InventoryItem | null => {
         const char = getCharacter(characterId);
-        if (!char || !itemId) return;
+        if (!char || !itemId) return null;
+        const item = char.inventory.find((i) => i.id === itemId);
+        if (!item) return null;
         updateCharacter(characterId, { inventory: char.inventory.filter((i) => i.id !== itemId) });
+        return item;
+    };
+
+    const restoreItem = (characterId: string, item: InventoryItem) => {
+        const char = getCharacter(characterId);
+        if (!char) return;
+        if (char.inventory.some((i) => i.id === item.id)) return;
+        updateCharacter(characterId, { inventory: [...char.inventory, item] });
     };
 
     const updateItemInInventory = (
@@ -101,5 +111,6 @@ export const useCharacterInventory = (
         updateCurrency,
         addCurrency: addCurrencyAction,
         subtractCurrency: subtractCurrencyAction,
+        restoreItem,
     };
 };

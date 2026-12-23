@@ -17,6 +17,7 @@ import {
 import './Inventory.css';
 import { getProficiencyBonus } from '../utils/proficiency';
 import { getModifier } from '../utils/characterUtils';
+import { useToast } from '../context/ToastContext';
 
 /**
  * Вычисляет бонус к попаданию для оружия с учётом характеристик персонажа.
@@ -58,11 +59,14 @@ const Inventory: React.FC = () => {
         currentCharacterId,
         getCharacter,
         removeItemFromInventory,
+        restoreItem,
         updateItemInInventory,
         updateCharacter,
         addDiceLog,
         toggleAttunement,
     } = useCharacters();
+
+    const toast = useToast();
 
     const character = currentCharacterId ? getCharacter(currentCharacterId) : undefined;
 
@@ -133,7 +137,12 @@ const Inventory: React.FC = () => {
     };
 
     const handleRemove = (itemId: string) => {
+        const item = character.inventory.find((i) => i.id === itemId);
+        if (!item) return;
         removeItemFromInventory(character.id, itemId);
+        toast.undo(`Item "${item.name}" removed.`, () => {
+            restoreItem(character.id, item);
+        });
     };
 
     const handleEquip = (itemId: string) => {

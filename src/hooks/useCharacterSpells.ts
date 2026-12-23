@@ -24,10 +24,20 @@ export const useCharacterSpells = (
         });
     };
 
-    const removeSpellFromCharacter = (characterId: string, spellId: string) => {
+    const removeSpellFromCharacter = (characterId: string, spellId: string): Spell | null => {
+        const char = getCharacter(characterId);
+        if (!char) return null;
+        const spell = char.spells.find((s) => s.id === spellId);
+        if (!spell) return null;
+        updateCharacter(characterId, { spells: char.spells.filter((s) => s.id !== spellId) });
+        return spell;
+    };
+
+    const restoreSpell = (characterId: string, spell: Spell) => {
         const char = getCharacter(characterId);
         if (!char) return;
-        updateCharacter(characterId, { spells: char.spells.filter((s) => s.id !== spellId) });
+        if (char.spells.some((s) => s.id === spell.id)) return;
+        updateCharacter(characterId, { spells: [...char.spells, spell] });
     };
 
     const updateSpell = (characterId: string, spellId: string, updates: Partial<Spell>) => {
@@ -150,5 +160,6 @@ export const useCharacterSpells = (
         endConcentration,
         makeConcentrationCheck,
         resolveConcentrationCheck,
+        restoreSpell,
     };
 };

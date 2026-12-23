@@ -32,6 +32,7 @@ import {
 import { Spell } from '../types/Character';
 import { fetchOpen5eSpells, SPELL_PAGE_SIZE } from '../services/open5e';
 import './SpellsLibrary.css';
+import { useToast } from '../context/ToastContext';
 
 type LibraryTab = 'all' | 'available' | 'magical-secrets' | 'pact-of-tome' | 'ancient-secrets';
 
@@ -43,9 +44,13 @@ const SpellsLibrary: React.FC = () => {
         getCharacter,
         addSpellToCharacter,
         removeSpellFromCharacter,
+        restoreSpell,
         updateCharacter,
         addSpellsToCharacter,
     } = useCharacters();
+
+    const toast = useToast();
+
     const { customSpells, addCustomSpell, updateCustomSpell } = useSpells();
     const character = currentCharacterId ? getCharacter(currentCharacterId) : undefined;
 
@@ -383,7 +388,11 @@ const SpellsLibrary: React.FC = () => {
     const handleRemoveSpell = (spellName: string) => {
         if (!character) return;
         const spell = character.spells.find((s) => s.name === spellName);
-        if (spell) removeSpellFromCharacter(character.id, spell.id);
+        if (!spell) return;
+        removeSpellFromCharacter(character.id, spell.id);
+        toast.undo(`Spell "${spell.name}" removed.`, () => {
+            restoreSpell(character.id, spell);
+        });
     };
 
     const handleBack = () => navigate(-1);
